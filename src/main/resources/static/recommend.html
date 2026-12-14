@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title data-i18n="pageTitleRec">추천 작품 - 내 기록장</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1 data-i18n="recTitle">✨ 추천 작품</h1>
+        <div class="user-box">
+            <select id="langSelect" class="lang-select">
+                <option value="ko">한국어</option>
+                <option value="en">English</option>
+                <option value="ja">日本語</option>
+            </select>
+            <span id="nick" class="nick"></span>
+            <button id="logoutBtn" class="secondary small" type="button" data-i18n="logout">로그아웃</button>
+        </div>
+    </header>
+
+    <!-- 탭: 내 기록장 / 추천 (관리자면 관리가 nav.js로 붙는다) -->
+    <nav class="tabs">
+        <a href="/index.html" class="tab" data-i18n="navMyLog">📚 내 기록장</a>
+        <a href="/recommend.html" class="tab on" data-i18n="navRecommend">✨ 추천</a>
+    </nav>
+
+    <p class="rec-sub" data-i18n="recSub">관리자가 고른 책과 영화예요. 마음에 들면 내 찜 목록에 담아보세요.</p>
+
+    <!-- 관리자 전용: 추천 등록 버튼 -->
+    <button id="addRecBtn" class="block add-rec hidden" type="button" data-i18n="recAddBtn">+ 추천 작품 등록</button>
+
+    <!-- 관리자 전용: 추천 등록 / 수정 폼 (평소엔 접혀 있음) -->
+    <div id="adminCard" class="card hidden">
+        <h3 id="formTitle" style="margin-top:0;">추천 작품 등록</h3>
+        <form id="form">
+            <div class="row">
+                <div>
+                    <label for="type" data-i18n="type">종류</label>
+                    <select id="type">
+                        <option value="BOOK" data-i18n="type.BOOK">책</option>
+                        <option value="MOVIE" data-i18n="type.MOVIE">영화</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="creator" data-i18n="creator">저자 / 감독</label>
+                    <input id="creator" maxlength="100">
+                </div>
+            </div>
+
+            <label for="title" data-i18n="title">제목</label>
+            <input id="title" maxlength="200" required>
+
+            <label data-i18n="poster">포스터 / 표지</label>
+            <div class="poster-row">
+                <div id="posterPreview"></div>
+                <div class="poster-fields">
+                    <input id="posterUrl" type="text" placeholder="https://...">
+                    <label class="file-btn secondary small button-like">📁 <span data-i18n="posterPick">이미지 파일</span>
+                        <input id="posterFile" type="file" accept="image/*" hidden></label>
+                    <button id="posterClear" type="button" class="secondary small" data-i18n="posterRemove">지우기</button>
+                </div>
+            </div>
+
+            <label for="description" data-i18n="recDesc">추천 이유</label>
+            <textarea id="description" maxlength="1000"></textarea>
+
+            <div class="actions">
+                <button id="submitBtn" type="submit">등록</button>
+                <button id="cancelBtn" type="button" class="secondary" data-i18n="cancel">취소</button>
+            </div>
+            <div id="msg" class="msg"></div>
+        </form>
+    </div>
+
+    <!-- 필터 -->
+    <div class="toolbar">
+        <select id="typeFilter" class="type-filter">
+            <option value="ALL" data-i18n="typeAll">책+영화</option>
+            <option value="BOOK" data-i18n="type.BOOK">책</option>
+            <option value="MOVIE" data-i18n="type.MOVIE">영화</option>
+        </select>
+    </div>
+
+    <!-- 목록 -->
+    <div id="list"></div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="/i18n.js"></script>
+<script src="/i18n-extra.js"></script>
+<script src="/nav.js"></script>
+<script>
+    const $ = (id) => document.getElementById(id);
+
+    let recs = [];
+    let loaded = false;
+    let me = null;
+    let editingId = null;
+    let typeFilter = 'ALL';
+    let toastTimer = null;
+
+    const openComments = new Set();   // 댓글창이 열려 있는 추천 작품 id
+    const commentCache = {};          // 작품 id -> 댓글 목록
+    const drafts = {};                // 작품 id -> 쓰던 댓글 (다시 그려도 유지)
+
+    function esc(text) {
+        return String(text ?? '').replace(/[&<>"']/g, (c) => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+    }
+
+    function isAdmin() {
+        return me && me.role === 'ADMIN';
+    }
+
+    function toast(text) {
+        const el = $('toast');
+        el.textContent = text;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    function showMsg(text) {
+        $('msg').textContent = text;
+        $('msg').className = 'msg';
+    }
+
+    // 로그인이 풀렸으면(401) 로그인 페이지로 이동
+    async function api(url, options) {
+        const res = await fetch(url, options);
+        if (res.status === 401) {
+            location.href = '/login.html';
+            throw new Error('unauthorized');
+        }
+        return res;
+    }
+
+    // ---------- 언어에 따라 바뀌는 글자 ----------
+    function refreshFormTexts() {
+        const editing = editingId !== null;
+        $('formTitle').textContent = t(editing ? 'recFormEdit' : 'recFormNew');
+        $('submitBtn').textContent = t(editing ? 'recSubmitEdit' : 'recSubmitNew');
+    }
+
+    function renderNick() {
+        if (!me) { $('nick').innerHTML = ''; return; }
+        const badge = isAdmin() ? `<span class="badge ADMIN">${esc(t('adminBadge'))}</span>` : '';
+        $('nick').innerHTML = '<b>' + esc(t('nickFmt', { name: me.nickname })) + '</b>' + badge;
+    }
+
+    function onLangChange() {
+        refreshFormTexts();
+        renderNick();
+        showMsg('');
+        if (loaded) render();
+    }
+
+    // ---------- 관리자 폼 (평소엔 접어두고 버튼으로 연다) ----------
+    let poster = '';
+    function renderPosterPreview() {
+        $('posterPreview').innerHTML = posterHtml({ type: $('type').value, posterUrl: poster });
+    }
+    function setPoster(v) {
+        poster = v || '';
+        $('posterUrl').value = poster.startsWith('data:') ? '' : poster;
+        renderPosterPreview();
+    }
+    $('posterUrl').oninput = () => { poster = $('posterUrl').value.trim(); renderPosterPreview(); };
+    $('posterFile').onchange = (e) => readPosterFile(e.target.files[0], (d) => {
+        poster = d; $('posterUrl').value = ''; renderPosterPreview();
+    });
+    $('posterClear').onclick = () => setPoster('');
+    $('type').addEventListener('change', renderPosterPreview);
+
+    function openForm() {
+        $('adminCard').classList.remove('hidden');
+        $('addRecBtn').classList.add('hidden');
+    }
+
+    function closeForm() {
+        editingId = null;
+        $('form').reset();
+        setPoster('');
+        refreshFormTexts();
+        showMsg('');
+        $('adminCard').classList.add('hidden');
+        $('addRecBtn').classList.toggle('hidden', !isAdmin());
+    }
+
+    $('addRecBtn').onclick = () => {
+        editingId = null;
+        $('form').reset();
+        setPoster('');
+        refreshFormTexts();
+        showMsg('');
+        openForm();
+        $('title').focus();
+    };
+
+    $('cancelBtn').onclick = closeForm;
+
+    function startEdit(id) {
+        const r = recs.find((x) => x.id === id);
+        if (!r) return;
+        editingId = id;
+        $('type').value = r.type;
+        $('title').value = r.title;
+        $('creator').value = r.creator || '';
+        $('description').value = r.description || '';
+        setPoster(r.posterUrl);
+        refreshFormTexts();
+        showMsg('');
+        openForm();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function removeRec(id) {
+        if (!confirm(t('recConfirmDelete'))) return;
+        const res = await api('/recommendations/' + id, { method: 'DELETE' });
+        if (res.status === 403) { toast(t('recErrForbidden')); return; }
+        if (editingId === id) closeForm();
+        openComments.delete(id);
+        await load();
+    }
+
+    $('form').onsubmit = async (e) => {
+        e.preventDefault();
+        const body = {
+            type: $('type').value,
+            title: $('title').value.trim(),
+            creator: $('creator').value.trim() || null,
+            description: $('description').value.trim() || null,
+            posterUrl: safePoster(poster) || null
+        };
+        const isEdit = editingId !== null;
+        const res = await api(isEdit ? '/recommendations/' + editingId : '/recommendations', {
+            method: isEdit ? 'PUT' : 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+        });
+        if (res.status === 403) { showMsg(t('recErrForbidden')); return; }
+        if (!res.ok) { showMsg(t('recErrSave')); return; }
+        closeForm();
+        await load();
+    };
+
+    // ---------- 내 찜 목록에 담기 ----------
+    async function wish(id) {
+        const res = await api('/recommendations/' + id + '/wish', { method: 'POST' });
+        if (res.ok) toast(t('recAdded'));
+        else if (res.status === 409) toast(t('recAlready'));
+        else toast(t('recErrWish'));
+    }
+
+    // ---------- 별점 ----------
+    async function rate(id, score) {
+        const res = await api('/recommendations/' + id + '/rating?score=' + score, { method: 'PUT' });
+        if (!res.ok) { toast(t('recRateErr')); return; }
+        const updated = await res.json();
+        recs = recs.map((r) => (r.id === id ? updated : r));
+        render();
+    }
+
+    // ---------- 댓글 ----------
+    async function loadComments(id) {
+        const res = await api('/recommendations/' + id + '/comments');
+        commentCache[id] = res.ok ? await res.json() : [];
+    }
+
+    // 댓글을 불러온 뒤 카드의 댓글 수도 맞춘다
+    async function refreshComments(id) {
+        await loadComments(id);
+        const rec = recs.find((r) => r.id === id);
+        if (rec) rec.commentCount = commentCache[id].length;
+        render();
+    }
+
+    async function toggleComments(id) {
+        if (openComments.has(id)) {
+            openComments.delete(id);
+            render();
+            return;
+        }
+        openComments.add(id);
+        await loadComments(id);
+        render();
+    }
+
+    async function addComment(id) {
+        const content = (drafts[id] || '').trim();
+        if (!content) return;
+        const res = await api('/recommendations/' + id + '/comments', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ content })
+        });
+        if (!res.ok) { toast(t('commentErr')); return; }
+        drafts[id] = '';
+        await refreshComments(id);
+    }
+
+    async function deleteComment(id, commentId) {
+        if (!confirm(t('commentConfirmDelete'))) return;
+        const res = await api('/recommendations/' + id + '/comments/' + commentId, { method: 'DELETE' });
+        if (res.status === 403) { toast(t('recErrForbidden')); return; }
+        await refreshComments(id);
+    }
+
+    function fmtDate(iso) {
+        return String(iso || '').slice(0, 16).replace('T', ' ');
+    }
+
+    function commentsHtml(r) {
+        const list = commentCache[r.id] || [];
+        const items = list.length === 0
+            ? `<div class="c-empty">${esc(t('commentEmpty'))}</div>`
+            : list.map((c) => `
+          <div class="comment">
+            <div class="c-head">
+              <span><b>${esc(c.nickname)}</b>${c.mine ? `<span class="me-tag">${esc(t('commentMine'))}</span>` : ''} · ${esc(fmtDate(c.createdAt))}</span>
+              ${(c.mine || isAdmin()) ? `<button class="danger small" onclick="deleteComment(${r.id}, ${c.id})">${esc(t('btnDelete'))}</button>` : ''}
+            </div>
+            <div class="c-body">${esc(c.content)}</div>
+          </div>
+        `).join('');
+
+        return `
+        <div class="comments">
+          ${items}
+          <div class="c-form">
+            <input class="c-input" data-id="${r.id}" maxlength="500"
+                   placeholder="${esc(t('commentPh'))}" value="${esc(drafts[r.id] || '')}">
+            <button class="small" onclick="addComment(${r.id})">${esc(t('commentSubmit'))}</button>
+          </div>
+        </div>`;
+    }
+
+    // 댓글 입력칸: 쓰던 내용을 기억하고, Enter로 등록
+    $('list').addEventListener('input', (e) => {
+        if (e.target.classList.contains('c-input')) {
+            drafts[e.target.dataset.id] = e.target.value;
+        }
+    });
+
+    $('list').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && e.target.classList.contains('c-input') && !e.isComposing) {
+            e.preventDefault();
+            addComment(Number(e.target.dataset.id));
+        }
+    });
+
+    // ---------- 목록 ----------
+    function ratingHtml(r) {
+        const avgText = r.ratingCount === 0
+            ? esc(t('recNoRating'))
+            : `<b>★ ${r.avgRating.toFixed(1)}</b> · ${r.ratingCount}`;
+        const stars = [1, 2, 3, 4, 5].map((n) =>
+            `<button type="button" class="my-star ${n <= r.myRating ? 'on' : ''}" onclick="rate(${r.id}, ${n})" aria-label="${n}">★</button>`
+        ).join('');
+        return `
+        <div class="rating-row">
+          <span class="avg">${avgText}</span>
+          <span class="my-rating">${esc(t('recMyRating'))} ${stars}</span>
+        </div>`;
+    }
+
+    function render() {
+        const filtered = recs.filter((r) => typeFilter === 'ALL' || r.type === typeFilter);
+
+        if (recs.length === 0) {
+            $('list').innerHTML = `<div class="card empty">${esc(t(isAdmin() ? 'recEmptyAdmin' : 'recEmpty'))}</div>`;
+            return;
+        }
+        if (filtered.length === 0) {
+            $('list').innerHTML = `<div class="card empty">${esc(t('emptyFiltered'))}</div>`;
+            return;
+        }
+
+        $('list').innerHTML = filtered.map((r) => `
+        <div class="card with-poster">
+          ${posterHtml(r)}
+          <div class="card-body">
+            <div>
+              <span class="badge ${esc(r.type)}">${esc(t('type.' + r.type))}</span>
+              <span class="review-title">${esc(r.title)}</span>
+              ${r.creator ? `<div class="meta">${esc(r.creator)}</div>` : ''}
+            </div>
+            ${r.description ? `<div class="rec-desc">${esc(r.description)}</div>` : ''}
+            ${ratingHtml(r)}
+            <div class="rec-actions">
+              <button class="small" onclick="wish(${r.id})">${esc(t('recWish'))}</button>
+              <button class="secondary small" onclick="toggleComments(${r.id})">${esc(t('commentsBtn', { n: r.commentCount }))}</button>
+              ${isAdmin() ? `
+                <button class="secondary small" onclick="startEdit(${r.id})">${esc(t('btnEdit'))}</button>
+                <button class="danger small" onclick="removeRec(${r.id})">${esc(t('btnDelete'))}</button>
+              ` : ''}
+            </div>
+            ${openComments.has(r.id) ? commentsHtml(r) : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function load() {
+        const res = await api('/recommendations');
+        recs = await res.json();
+        loaded = true;
+        render();
+    }
+
+    async function loadMe() {
+        const res = await api('/members/me');
+        if (res.ok) me = await res.json();
+        renderNick();
+        $('addRecBtn').classList.toggle('hidden', !isAdmin());
+    }
+
+    $('typeFilter').onchange = (e) => {
+        typeFilter = e.target.value;
+        render();
+    };
+
+    $('logoutBtn').onclick = async () => {
+        try {
+            await fetch('/logout', { method: 'POST' });
+        } catch (err) {
+            // 서버에 연결되지 않아도 로그인 페이지로 이동
+        }
+        location.href = '/login.html';
+    };
+
+    // ---------- 시작 ----------
+    initLangSelect(onLangChange);
+    refreshFormTexts();
+    loadMe()
+        .then(load)
+        .catch((err) => {
+            if (err.message !== 'unauthorized') {
+                $('list').innerHTML = `<div class="card empty">${esc(t('errLoad'))}</div>`;
+            }
+        });
+</script>
+</body>
+</html>

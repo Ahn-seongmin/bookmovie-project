@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title data-i18n="pageTitleAdmin">관리자 - 내 기록장</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="container wide">
+    <header>
+        <h1 data-i18n="adminTitle">🛠 관리자 페이지</h1>
+        <div class="user-box">
+            <a href="/index.html" class="nav-link" data-i18n="navMyLog">📚 내 기록장</a>
+            <a href="/recommend.html" class="nav-link" data-i18n="navRecommend">✨ 추천</a>
+            <select id="langSelect" class="lang-select">
+                <option value="ko">한국어</option>
+                <option value="en">English</option>
+                <option value="ja">日本語</option>
+            </select>
+            <span id="nick" class="nick"></span>
+            <button id="logoutBtn" class="secondary small" type="button" data-i18n="logout">로그아웃</button>
+        </div>
+    </header>
+
+    <!-- 요약 -->
+    <div class="stats three">
+        <div class="stat"><div id="statMembers" class="num">0</div><div class="label" data-i18n="adminStatMembers">전체 회원</div></div>
+        <div class="stat"><div id="statRecords" class="num">0</div><div class="label" data-i18n="adminStatRecords">전체 기록</div></div>
+        <div class="stat"><div id="statAvg" class="num">-</div><div class="label" data-i18n="statAvg">평균 별점</div></div>
+    </div>
+
+    <!-- 탭 -->
+    <div class="toolbar">
+        <div class="chips">
+            <button class="chip active" data-tab="members" type="button" data-i18n="tabMembers">회원 목록</button>
+            <button class="chip" data-tab="records" type="button" data-i18n="tabRecords">전체 기록</button>
+        </div>
+    </div>
+
+    <!-- 회원 목록 -->
+    <div id="memberPane" class="card">
+        <div class="tbl-wrap">
+            <table class="tbl">
+                <thead>
+                <tr>
+                    <th data-i18n="colNickname">닉네임</th>
+                    <th data-i18n="colEmail">이메일</th>
+                    <th data-i18n="colCount">기록 수</th>
+                    <th data-i18n="colJoined">가입일</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody id="memberBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 전체 기록 -->
+    <div id="recordPane" class="hidden">
+        <div class="toolbar">
+            <select id="memberFilter" class="type-filter"></select>
+            <select id="statusFilter" class="type-filter">
+                <option value="ALL" data-i18n="filterAll">전체</option>
+                <option value="WISHLIST" data-i18n="status.WISHLIST">찜</option>
+                <option value="IN_PROGRESS" data-i18n="status.IN_PROGRESS">진행 중</option>
+                <option value="DONE" data-i18n="status.DONE">완료</option>
+            </select>
+            <input id="search" class="search" data-i18n-placeholder="adminSearchPh" placeholder="제목, 작성자, 메모 검색">
+        </div>
+        <div id="list"></div>
+    </div>
+</div>
+
+<script src="/i18n.js"></script>
+<script src="/i18n-extra.js"></script>
+<script src="/i18n-admin.js"></script>
+<script>
+    const $ = (id) => document.getElementById(id);
+
+    let me = null;
+    let members = [];
+    let records = [];
+    let loaded = false;
+
+    function esc(text) {
+        return String(text ?? '').replace(/[&<>"']/g, (c) => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+    }
+
+    // 로그인이 풀렸으면 로그인 페이지로, 관리자가 아니면 내 기록장으로 이동
+    async function api(url) {
+        const res = await fetch(url);
+        if (res.status === 401) {
+            location.href = '/login.html';
+            throw new Error('unauthorized');
+        }
+        if (res.status === 403) {
+            location.href = '/index.html';
+            throw new Error('forbidden');
+        }
+        return res;
+    }
+
+    // ---------- 상단 ----------
+    function renderNick() {
+        if (!me) { $('nick').innerHTML = ''; return; }
+        $('nick').innerHTML = '<b>' + esc(t('nickFmt', { name: me.nickname })) + '</b>'
+            + `<span class="badge ADMIN">${esc(t('adminBadge'))}</span>`;
+    }
+
+    function renderStats() {
+        const done = records.filter((r) => r.status === 'DONE');
+        $('statMembers').textContent = members.length;
+        $('statRecords').textContent = records.length;
+        $('statAvg').textContent = done.length === 0
+            ? '-'
+            : (done.reduce((sum, r) => sum + r.rating, 0) / done.length).toFixed(1);
+    }
+
+    // ---------- 탭 ----------
+    function switchTab(tab) {
+        document.querySelectorAll('.chip').forEach((c) => c.classList.toggle('active', c.dataset.tab === tab));
+        $('memberPane').classList.toggle('hidden', tab !== 'members');
+        $('recordPane').classList.toggle('hidden', tab !== 'records');
+    }
+
+    document.querySelectorAll('.chip').forEach((chip) => {
+        chip.onclick = () => switchTab(chip.dataset.tab);
+    });
+
+    // 회원 목록에서 '기록 보기'를 누르면 그 회원의 기록만 보여준다
+    function showMember(id) {
+        $('memberFilter').value = String(id);
+        switchTab('records');
+        renderRecords();
+    }
+
+    // ---------- 회원 ----------
+    function renderMembers() {
+        if (members.length === 0) {
+            $('memberBody').innerHTML = `<tr><td colspan="5" class="empty">${esc(t('noMembers'))}</td></tr>`;
+            return;
+        }
+        $('memberBody').innerHTML = members.map((m) => `
+        <tr>
+          <td>${esc(m.nickname)}${m.role === 'ADMIN' ? ` <span class="badge ADMIN">${esc(t('adminBadge'))}</span>` : ''}</td>
+          <td>${esc(m.email)}</td>
+          <td>${m.reviewCount}</td>
+          <td>${esc((m.createdAt || '').slice(0, 10))}</td>
+          <td><button class="small" onclick="showMember(${m.id})">${esc(t('btnViewRecords'))}</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function renderMemberFilter() {
+        const sel = $('memberFilter');
+        const current = sel.value;
+        sel.innerHTML = `<option value="ALL">${esc(t('allMembers'))}</option>` +
+            members.map((m) => `<option value="${m.id}">${esc(m.nickname)} (${esc(m.email)})</option>`).join('');
+        const exists = [...sel.options].some((o) => o.value === current);
+        sel.value = exists ? current : 'ALL';
+    }
+
+    // ---------- 전체 기록 ----------
+    function renderRecords() {
+        const memberId = $('memberFilter').value;
+        const status = $('statusFilter').value;
+        const q = $('search').value.trim().toLowerCase();
+
+        const filtered = records.filter((r) => {
+            if (memberId !== 'ALL' && String(r.memberId) !== memberId) return false;
+            if (status !== 'ALL' && r.status !== status) return false;
+            if (!q) return true;
+            return [r.title, r.creator, r.memo, r.memberNickname, r.memberEmail]
+                .some((v) => (v || '').toLowerCase().includes(q));
+        });
+
+        if (filtered.length === 0) {
+            $('list').innerHTML = `<div class="card empty">${esc(t('emptyFiltered'))}</div>`;
+            return;
+        }
+
+        $('list').innerHTML = filtered.map((r) => {
+            const isDone = r.status === 'DONE';
+            let dateText = '';
+            if (isDone && r.consumedDate) dateText = esc(r.consumedDate);
+            else if (!isDone && r.plannedDate) dateText = esc(t('planned', { date: r.plannedDate }));
+            const meta = [r.creator ? esc(r.creator) : '', dateText].filter(Boolean).join(' · ');
+
+            return `
+        <div class="card">
+          <div>
+            <span class="badge ${esc(r.type)}">${esc(t('type.' + r.type))}</span>
+            <span class="badge ${esc(r.status)}">${esc(t('status.' + r.status))}</span>
+            <span class="review-title">${esc(r.title)}</span>
+            <div class="meta">${meta}</div>
+            <div class="who">👤 ${esc(r.memberNickname)} (${esc(r.memberEmail)})</div>
+          </div>
+          ${isDone ? `<div class="stars">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</div>` : ''}
+          ${r.memo ? `<div class="memo">${esc(r.memo)}</div>` : ''}
+        </div>`;
+        }).join('');
+    }
+
+    $('memberFilter').onchange = renderRecords;
+    $('statusFilter').onchange = renderRecords;
+    $('search').oninput = renderRecords;
+
+    function renderAll() {
+        renderNick();
+        renderStats();
+        renderMembers();
+        renderMemberFilter();
+        renderRecords();
+    }
+
+    function onLangChange() {
+        if (loaded) renderAll();
+    }
+
+    $('logoutBtn').onclick = async () => {
+        try {
+            await fetch('/logout', { method: 'POST' });
+        } catch (err) {
+            // 서버에 연결되지 않아도 로그인 페이지로 이동
+        }
+        location.href = '/login.html';
+    };
+
+    // ---------- 시작 ----------
+    async function start() {
+        const meRes = await api('/members/me');
+        me = await meRes.json();
+        if (me.role !== 'ADMIN') {   // 화면에서도 한 번 더 확인 (진짜 차단은 서버가 함)
+            location.href = '/index.html';
+            return;
+        }
+        const [memRes, recRes] = await Promise.all([api('/admin/members'), api('/admin/reviews')]);
+        members = await memRes.json();
+        records = await recRes.json();
+        loaded = true;
+        renderAll();
+    }
+
+    initLangSelect(onLangChange);
+    start().catch((err) => {
+        if (err.message !== 'unauthorized' && err.message !== 'forbidden') {
+            $('memberBody').innerHTML = `<tr><td colspan="5" class="empty">${esc(t('errLoad'))}</td></tr>`;
+        }
+    });
+</script>
+</body>
+</html>

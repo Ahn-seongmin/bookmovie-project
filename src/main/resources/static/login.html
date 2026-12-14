@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="pageTitleLogin">독서·영화 기록 - 로그인</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="container" style="max-width: 420px; padding-top: 40px;">
+  <div class="login-lang">
+    <select id="langSelect" class="lang-select">
+      <option value="ko">한국어</option>
+      <option value="en">English</option>
+      <option value="ja">日本語</option>
+    </select>
+  </div>
+
+  <h1 data-i18n="appTitle" style="text-align:center; margin-bottom: 24px;">📚🎬 내 기록장</h1>
+
+  <div class="card">
+    <div class="tabs">
+      <button id="tabLogin" class="active" type="button" data-i18n="tabLogin">로그인</button>
+      <button id="tabSignup" type="button" data-i18n="tabSignup">회원가입</button>
+    </div>
+
+    <form id="form">
+      <div id="nicknameBox" style="display:none;">
+        <label for="nickname" data-i18n="nickname">닉네임</label>
+        <input id="nickname" maxlength="30" data-i18n-placeholder="nicknamePh" placeholder="30자 이내">
+      </div>
+
+      <label for="email" data-i18n="email">이메일</label>
+      <input id="email" type="email" placeholder="user@example.com" required>
+
+      <label for="password" data-i18n="password">비밀번호</label>
+      <input id="password" type="password" required>
+
+      <div class="actions">
+        <button id="submitBtn" type="submit" style="flex:1;">로그인</button>
+      </div>
+      <div id="msg" class="msg"></div>
+    </form>
+  </div>
+</div>
+
+<script src="/i18n.js"></script>
+<script>
+  let mode = 'login'; // 'login' 또는 'signup'
+
+  const $ = (id) => document.getElementById(id);
+
+  function setMode(next) {
+    mode = next;
+    $('tabLogin').classList.toggle('active', mode === 'login');
+    $('tabSignup').classList.toggle('active', mode === 'signup');
+    $('nicknameBox').style.display = mode === 'signup' ? 'block' : 'none';
+    $('submitBtn').textContent = t(mode === 'login' ? 'submitLogin' : 'submitSignup');
+    showMsg('');
+  }
+
+  function showMsg(text, ok) {
+    $('msg').textContent = text;
+    $('msg').className = 'msg' + (ok ? ' ok' : '');
+  }
+
+  async function login(email, password) {
+    const res = await fetch('/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ email, password })
+    });
+    return res.ok;
+  }
+
+  $('tabLogin').onclick = () => setMode('login');
+  $('tabSignup').onclick = () => setMode('signup');
+
+  $('form').onsubmit = async (e) => {
+    e.preventDefault();
+    const email = $('email').value.trim();
+    const password = $('password').value;
+
+    try {
+      if (mode === 'signup') {
+        const nickname = $('nickname').value.trim();
+        const res = await fetch('/members', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password, nickname })
+        });
+        if (res.status === 409) { showMsg(t('errEmailDup')); return; }
+        if (!res.ok) { showMsg(t('errSignupInput')); return; }
+      }
+
+      // 로그인 (가입 직후에는 자동 로그인)
+      if (await login(email, password)) {
+        location.href = '/index.html';
+      } else {
+        showMsg(t('errLogin'));
+      }
+    } catch (err) {
+      showMsg(t('errServer'));
+    }
+  };
+
+  // 시작: 언어 적용 후 현재 모드의 글자를 맞춘다
+  initLangSelect(() => setMode(mode));
+  setMode('login');
+</script>
+</body>
+</html>

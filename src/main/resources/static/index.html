@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="pageTitleIndex">내 독서·영화 기록</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1 data-i18n="appTitle">📚🎬 내 기록장</h1>
+    <div class="user-box">
+      <select id="langSelect" class="lang-select">
+        <option value="ko">한국어</option>
+        <option value="en">English</option>
+        <option value="ja">日本語</option>
+      </select>
+      <span id="nick" class="nick"></span>
+      <button id="logoutBtn" class="secondary small" type="button" data-i18n="logout">로그아웃</button>
+    </div>
+  </header>
+
+  <!-- 탭: 내 기록장 / 추천 (관리자면 관리가 nav.js로 붙는다) -->
+  <nav class="tabs">
+    <a href="/index.html" class="tab on" data-i18n="navMyLog">📚 내 기록장</a>
+    <a href="/recommend.html" class="tab" data-i18n="navRecommend">✨ 추천</a>
+  </nav>
+
+  <!-- 예정일 알림 -->
+  <div id="reminderBox" class="reminder hidden"></div>
+
+  <!-- 요약 카드 -->
+  <div class="stats">
+    <div class="stat"><div id="statWish" class="num">0</div><div class="label" data-i18n="status.WISHLIST">찜</div></div>
+    <div class="stat"><div id="statProgress" class="num">0</div><div class="label" data-i18n="status.IN_PROGRESS">진행 중</div></div>
+    <div class="stat"><div id="statDone" class="num">0</div><div class="label" data-i18n="status.DONE">완료</div></div>
+    <div class="stat"><div id="statAvg" class="num">-</div><div class="label" data-i18n="statAvg">평균 별점</div></div>
+  </div>
+
+  <!-- 새 기록 버튼 -->
+  <button id="toggleFormBtn" class="block" type="button" data-i18n="addRecord">+ 새 기록 추가</button>
+
+  <!-- 기록 추가 / 수정 폼 -->
+  <div id="formCard" class="card hidden">
+    <h3 id="formTitle" style="margin-top:0;">새 기록 추가</h3>
+    <form id="form">
+      <div class="row">
+        <div>
+          <label for="type" data-i18n="type">종류</label>
+          <select id="type">
+            <option value="BOOK" data-i18n="type.BOOK">책</option>
+            <option value="MOVIE" data-i18n="type.MOVIE">영화</option>
+          </select>
+        </div>
+        <div>
+          <label for="status" data-i18n="status">상태</label>
+          <select id="status">
+            <option value="WISHLIST" data-i18n="statusOpt.WISHLIST">찜 (보고 싶음)</option>
+            <option value="IN_PROGRESS" data-i18n="statusOpt.IN_PROGRESS">진행 중</option>
+            <option value="DONE" data-i18n="statusOpt.DONE">완료</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="ratingBox">
+        <label data-i18n="rating">별점</label>
+        <div id="starInput" class="star-input"></div>
+      </div>
+
+      <label for="title" data-i18n="title">제목</label>
+      <input id="title" maxlength="200" required>
+
+      <label data-i18n="poster">포스터 / 표지</label>
+      <div class="poster-row">
+        <div id="posterPreview"></div>
+        <div class="poster-fields">
+          <input id="posterUrl" type="text" placeholder="https://...">
+          <label class="file-btn secondary small button-like">📁 <span data-i18n="posterPick">이미지 파일</span>
+            <input id="posterFile" type="file" accept="image/*" hidden></label>
+          <button id="posterClear" type="button" class="secondary small" data-i18n="posterRemove">지우기</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="creator" data-i18n="creator">저자 / 감독</label>
+          <input id="creator" maxlength="100">
+        </div>
+        <div id="consumedBox">
+          <label for="consumedDate" data-i18n="consumedDate">읽은/본 날짜</label>
+          <input id="consumedDate" type="text" placeholder="YYYY-MM-DD">
+        </div>
+        <div id="plannedBox" class="hidden">
+          <label for="plannedDate" data-i18n="plannedDate">예정일 (알림)</label>
+          <input id="plannedDate" type="text" placeholder="YYYY-MM-DD">
+        </div>
+      </div>
+
+      <label for="memo" data-i18n="memo">메모</label>
+      <textarea id="memo" maxlength="2000"></textarea>
+
+      <div class="actions">
+        <button id="submitBtn" type="submit">등록</button>
+        <button id="cancelBtn" type="button" class="secondary" data-i18n="cancel">취소</button>
+      </div>
+      <div id="msg" class="msg"></div>
+    </form>
+  </div>
+
+  <!-- 필터 / 검색 -->
+  <div class="toolbar">
+    <div class="chips">
+      <button class="chip active" data-filter="ALL" type="button" data-i18n="filterAll">전체</button>
+      <button class="chip" data-filter="WISHLIST" type="button" data-i18n="status.WISHLIST">찜</button>
+      <button class="chip" data-filter="IN_PROGRESS" type="button" data-i18n="status.IN_PROGRESS">진행 중</button>
+      <button class="chip" data-filter="DONE" type="button" data-i18n="status.DONE">완료</button>
+    </div>
+    <select id="typeFilter" class="type-filter">
+      <option value="ALL" data-i18n="typeAll">책+영화</option>
+      <option value="BOOK" data-i18n="type.BOOK">책</option>
+      <option value="MOVIE" data-i18n="type.MOVIE">영화</option>
+    </select>
+    <input id="search" class="search" data-i18n-placeholder="searchPh" placeholder="제목, 저자/감독, 메모 검색">
+  </div>
+
+  <!-- 목록 -->
+  <div id="list"></div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<!-- 달력 라이브러리 (flatpickr) + 한국어/일본어 번역 -->
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ko.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ja.js"></script>
+<script src="/i18n.js"></script>
+<script src="/i18n-extra.js"></script>
+<script src="/nav.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const RANK = { IN_PROGRESS: 0, WISHLIST: 1, DONE: 2 };
+
+  let reviews = [];
+  let reminders = [];
+  let loaded = false;
+  let nickname = '';
+  let isAdminUser = false;
+  let recommended = new Set();   // 이미 추천에 올라간 작품 ("종류|제목")
+  let editingId = null;
+  let rating = 5;
+  let statusFilter = 'ALL';
+  let typeFilter = 'ALL';
+  let query = '';
+  let toastTimer = null;
+
+  // 서버에서 받은 글을 화면에 넣을 때 HTML이 실행되지 않도록 변환
+  function esc(text) {
+    return String(text ?? '').replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  function showMsg(text, ok) {
+    $('msg').textContent = text;
+    $('msg').className = 'msg' + (ok ? ' ok' : '');
+  }
+
+  function toast(text) {
+    const el = $('toast');
+    el.textContent = text;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+  }
+
+  function todayStr() {
+    const d = new Date();
+    return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  }
+
+  // 예정일까지 남은 날짜를 글자와 "임박 여부"로
+  function ddayInfo(dateStr) {
+    const diff = Math.round((new Date(dateStr) - new Date(todayStr())) / 86400000);
+    if (diff === 0) return { text: t('dday.today'), due: true };
+    if (diff > 0) return { text: t('dday.after', { n: diff }), due: false };
+    return { text: t('dday.ago', { n: -diff }), due: true };
+  }
+
+  // 로그인이 풀렸으면(401) 로그인 페이지로 이동
+  async function api(url, options) {
+    const res = await fetch(url, options);
+    if (res.status === 401) {
+      location.href = '/login.html';
+      throw new Error('unauthorized');
+    }
+    return res;
+  }
+
+  // ---------- 달력 (flatpickr) ----------
+  const pickers = {};
+
+  // 날짜 입력칸의 값을 넣거나(YYYY-MM-DD) 비운다('')
+  function setDateValue(id, value) {
+    if (pickers[id]) pickers[id].setDate(value || null, false);
+    else $(id).value = value || '';
+  }
+
+  // 달력을 만들고, 언어가 바뀌면 달력 언어도 바꾼다
+  function initPickers() {
+    const loc = LANG === 'en' ? 'default' : LANG;
+    ['consumedDate', 'plannedDate'].forEach((id) => {
+      if (pickers[id]) {
+        pickers[id].set('locale', loc);
+      } else {
+        pickers[id] = flatpickr('#' + id, {
+          dateFormat: 'Y-m-d',
+          locale: loc,
+          disableMobile: true
+        });
+      }
+    });
+  }
+
+  // ---------- 언어에 따라 바뀌는 글자 ----------
+  function refreshFormTexts() {
+    const editing = editingId !== null;
+    $('formTitle').textContent = t(editing ? 'formEdit' : 'formNew');
+    $('submitBtn').textContent = t(editing ? 'submitEdit' : 'submitNew');
+  }
+
+  function renderNick() {
+    $('nick').innerHTML = nickname ? '<b>' + esc(t('nickFmt', { name: nickname })) + '</b>' : '';
+  }
+
+  function onLangChange() {
+    refreshFormTexts();
+    renderNick();
+    initPickers();
+    showMsg('');
+    if (loaded) render();
+  }
+
+  // ---------- 별점 입력 ----------
+  function renderStarInput() {
+    $('starInput').innerHTML = [1, 2, 3, 4, 5].map((n) =>
+            `<button type="button" class="${n <= rating ? 'on' : ''}" data-n="${n}" aria-label="${n}">★</button>`
+    ).join('');
+  }
+
+  $('starInput').onclick = (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    rating = Number(btn.dataset.n);
+    renderStarInput();
+  };
+
+  // ---------- 폼 ----------
+  // 상태에 따라 별점/날짜 입력칸을 바꿈
+  function updateStatusFields() {
+    const done = $('status').value === 'DONE';
+    $('ratingBox').classList.toggle('hidden', !done);
+    $('consumedBox').classList.toggle('hidden', !done);
+    $('plannedBox').classList.toggle('hidden', done);
+  }
+
+  $('status').onchange = () => {
+    updateStatusFields();
+    if ($('status').value === 'DONE' && !$('consumedDate').value) {
+      setDateValue('consumedDate', todayStr());
+    }
+  };
+
+  let poster = '';
+  function renderPosterPreview() {
+    $('posterPreview').innerHTML = posterHtml({ type: $('type').value, posterUrl: poster });
+  }
+  function setPoster(v) {
+    poster = v || '';
+    $('posterUrl').value = poster.startsWith('data:') ? '' : poster;
+    renderPosterPreview();
+  }
+  $('posterUrl').oninput = () => { poster = $('posterUrl').value.trim(); renderPosterPreview(); };
+  $('posterFile').onchange = (e) => readPosterFile(e.target.files[0], (d) => {
+    poster = d; $('posterUrl').value = ''; renderPosterPreview();
+  });
+  $('posterClear').onclick = () => setPoster('');
+  $('type').addEventListener('change', renderPosterPreview);
+
+  function openForm() {
+    $('formCard').classList.remove('hidden');
+    $('toggleFormBtn').classList.add('hidden');
+  }
+
+  function closeForm() {
+    editingId = null;
+    $('form').reset();
+    setPoster('');
+    setDateValue('consumedDate', '');
+    setDateValue('plannedDate', '');
+    rating = 5;
+    renderStarInput();
+    $('status').value = 'DONE';
+    updateStatusFields();
+    refreshFormTexts();
+    showMsg('');
+    $('formCard').classList.add('hidden');
+    $('toggleFormBtn').classList.remove('hidden');
+  }
+
+  $('toggleFormBtn').onclick = () => {
+    $('form').reset();
+    setPoster('');
+    setDateValue('plannedDate', '');
+    setDateValue('consumedDate', todayStr());
+    rating = 5;
+    renderStarInput();
+    $('status').value = 'DONE';
+    updateStatusFields();
+    refreshFormTexts();
+    openForm();
+    $('title').focus();
+  };
+
+  $('cancelBtn').onclick = closeForm;
+
+  function startEdit(id) {
+    const r = reviews.find((x) => x.id === id);
+    if (!r) return;
+    editingId = id;
+    $('type').value = r.type;
+    $('status').value = r.status;
+    rating = r.rating || 5;
+    renderStarInput();
+    $('title').value = r.title;
+    $('creator').value = r.creator || '';
+    setDateValue('consumedDate', r.consumedDate || '');
+    setDateValue('plannedDate', r.plannedDate || '');
+    $('memo').value = r.memo || '';
+    setPoster(r.posterUrl);
+    updateStatusFields();
+    refreshFormTexts();
+    showMsg('');
+    openForm();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // 완료하기: 수정 폼을 열고 상태를 '완료'로 맞춤 (별점을 고르고 저장)
+  function finish(id) {
+    startEdit(id);
+    $('status').value = 'DONE';
+    if (!$('consumedDate').value) setDateValue('consumedDate', todayStr());
+    updateStatusFields();
+  }
+
+  // 찜 -> 진행 중 (바로 저장)
+  async function changeStatus(id, status) {
+    const r = reviews.find((x) => x.id === id);
+    if (!r) return;
+    const res = await api('/reviews/' + id, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        type: r.type, title: r.title, creator: r.creator, rating: 0, memo: r.memo,
+        consumedDate: null, status: status, plannedDate: r.plannedDate,
+        posterUrl: r.posterUrl
+      })
+    });
+    if (!res.ok) { alert(t('errStatus')); return; }
+    await load();
+  }
+
+  async function removeReview(id) {
+    if (!confirm(t('confirmDelete'))) return;
+    await api('/reviews/' + id, { method: 'DELETE' });
+    if (editingId === id) closeForm();
+    await load();
+  }
+
+  // ---------- 추천에 올리기 (관리자 전용) ----------
+  function recKey(type, title) {
+    return type + '|' + String(title || '').trim();
+  }
+
+  async function loadRecommended() {
+    try {
+      const res = await fetch('/recommendations');
+      if (!res.ok) return;
+      const list = await res.json();
+      recommended = new Set(list.map((r) => recKey(r.type, r.title)));
+    } catch (err) {
+      // 못 불러와도 화면은 계속 사용
+    }
+  }
+
+  async function postRecommendation(id) {
+    const r = reviews.find((x) => x.id === id);
+    if (!r) return;
+
+    // 추천 이유를 묻는다. 취소를 누르면 올리지 않는다.
+    const reason = window.prompt(t('recPromptReason'), '');
+    if (reason === null) return;
+
+    const res = await api('/recommendations', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        type: r.type,
+        title: r.title,
+        creator: r.creator,
+        posterUrl: r.posterUrl,
+        description: reason.trim() ? reason.trim().slice(0, 1000) : null
+      })
+    });
+
+    if (res.status === 403) { toast(t('recErrForbidden')); return; }
+    if (!res.ok) { toast(t('recPostErr')); return; }
+
+    recommended.add(recKey(r.type, r.title));
+    toast(t('recPosted'));
+    render();
+  }
+
+  // ---------- 요약 / 알림 / 목록 ----------
+  function renderStats() {
+    const done = reviews.filter((r) => r.status === 'DONE');
+    $('statWish').textContent = reviews.filter((r) => r.status === 'WISHLIST').length;
+    $('statProgress').textContent = reviews.filter((r) => r.status === 'IN_PROGRESS').length;
+    $('statDone').textContent = done.length;
+    $('statAvg').textContent = done.length === 0
+            ? '-'
+            : (done.reduce((sum, r) => sum + r.rating, 0) / done.length).toFixed(1);
+  }
+
+  function renderReminders() {
+    const box = $('reminderBox');
+    if (reminders.length === 0) {
+      box.classList.add('hidden');
+      return;
+    }
+    box.innerHTML = `<div class="reminder-title">${esc(t('reminderTitle', { n: reminders.length }))}</div>` +
+            reminders.map((r) => `
+        <div class="reminder-item">
+          <span>${esc(r.title)} <small>(${esc(ddayInfo(r.plannedDate).text)})</small></span>
+          <button class="small" onclick="finish(${r.id})">${esc(t('btnFinishDo'))}</button>
+        </div>
+      `).join('');
+    box.classList.remove('hidden');
+  }
+
+  function recommendButton(r) {
+    if (!isAdminUser) return '';
+    if (recommended.has(recKey(r.type, r.title))) {
+      return `<button class="small rec-btn" disabled>${esc(t('recDone'))}</button>`;
+    }
+    return `<button class="small rec-btn" onclick="postRecommendation(${r.id})">${esc(t('recToRec'))}</button>`;
+  }
+
+  function render() {
+    renderStats();
+    renderReminders();
+
+    const q = query.trim().toLowerCase();
+    const filtered = reviews.filter((r) => {
+      if (statusFilter !== 'ALL' && r.status !== statusFilter) return false;
+      if (typeFilter !== 'ALL' && r.type !== typeFilter) return false;
+      if (!q) return true;
+      return [r.title, r.creator, r.memo].some((v) => (v || '').toLowerCase().includes(q));
+    });
+
+    // 진행 중 -> 찜(예정일 빠른 순) -> 완료 순서로 정렬
+    filtered.sort((a, b) => {
+      if (RANK[a.status] !== RANK[b.status]) return RANK[a.status] - RANK[b.status];
+      if (a.status !== 'DONE') return (a.plannedDate || '9999').localeCompare(b.plannedDate || '9999');
+      return 0;
+    });
+
+    if (reviews.length === 0) {
+      $('list').innerHTML = `<div class="card empty">${esc(t('emptyAll'))}</div>`;
+      return;
+    }
+    if (filtered.length === 0) {
+      $('list').innerHTML = `<div class="card empty">${esc(t('emptyFiltered'))}</div>`;
+      return;
+    }
+
+    $('list').innerHTML = filtered.map((r) => {
+      const isDone = r.status === 'DONE';
+      let dateText = '';
+      if (isDone && r.consumedDate) {
+        dateText = esc(r.consumedDate);
+      } else if (!isDone && r.plannedDate) {
+        const info = ddayInfo(r.plannedDate);
+        dateText = `${esc(t('planned', { date: r.plannedDate }))} (<span class="${info.due ? 'due' : ''}">${esc(info.text)}</span>)`;
+      }
+      const meta = [r.creator ? esc(r.creator) : '', dateText].filter(Boolean).join(' · ');
+
+      return `
+      <div class="card with-poster">
+        ${posterHtml(r)}
+        <div class="card-body">
+          <div class="review-head">
+            <div>
+              <span class="badge ${esc(r.type)}">${esc(t('type.' + r.type))}</span>
+              <span class="badge ${esc(r.status)}">${esc(t('status.' + r.status))}</span>
+              <span class="review-title">${esc(r.title)}</span>
+              <div class="meta">${meta}</div>
+            </div>
+            <div class="card-actions">
+              ${r.status === 'WISHLIST' ? `<button class="small" onclick="changeStatus(${r.id}, 'IN_PROGRESS')">${esc(t('btnStart'))}</button>` : ''}
+              ${r.status === 'IN_PROGRESS' ? `<button class="small" onclick="finish(${r.id})">${esc(t('btnFinish'))}</button>` : ''}
+              ${recommendButton(r)}
+              <button class="secondary small" onclick="startEdit(${r.id})">${esc(t('btnEdit'))}</button>
+              <button class="danger small" onclick="removeReview(${r.id})">${esc(t('btnDelete'))}</button>
+            </div>
+          </div>
+          ${isDone ? `<div class="stars">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</div>` : ''}
+          ${r.memo ? `<div class="memo">${esc(r.memo)}</div>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  async function load() {
+    const [listRes, remindRes] = await Promise.all([api('/reviews'), api('/reviews/reminders')]);
+    reviews = await listRes.json();
+    reminders = remindRes.ok ? await remindRes.json() : [];
+    loaded = true;
+    render();
+  }
+
+  async function loadNickname() {
+    try {
+      const res = await fetch('/members/me');
+      if (res.ok) {
+        const me = await res.json();
+        nickname = me.nickname;
+        isAdminUser = me.role === 'ADMIN';
+        renderNick();
+        if (isAdminUser) {
+          await loadRecommended();
+          if (loaded) render();
+        }
+      }
+    } catch (err) {
+      // 닉네임을 못 가져와도 화면은 계속 사용
+    }
+  }
+
+  // ---------- 필터 / 검색 ----------
+  document.querySelectorAll('.chip').forEach((chip) => {
+    chip.onclick = () => {
+      statusFilter = chip.dataset.filter;
+      document.querySelectorAll('.chip').forEach((c) => c.classList.toggle('active', c === chip));
+      render();
+    };
+  });
+
+  $('typeFilter').onchange = (e) => {
+    typeFilter = e.target.value;
+    render();
+  };
+
+  $('search').oninput = (e) => {
+    query = e.target.value;
+    render();
+  };
+
+  // ---------- 저장 ----------
+  $('form').onsubmit = async (e) => {
+    e.preventDefault();
+    const status = $('status').value;
+    const isDone = status === 'DONE';
+    const body = {
+      type: $('type').value,
+      title: $('title').value.trim(),
+      creator: $('creator').value.trim() || null,
+      rating: isDone ? rating : 0,
+      memo: $('memo').value.trim() || null,
+      consumedDate: isDone ? ($('consumedDate').value || null) : null,
+      status: status,
+      plannedDate: isDone ? null : ($('plannedDate').value || null),
+      posterUrl: safePoster(poster) || null
+    };
+
+    const isEdit = editingId !== null;
+    const res = await api(isEdit ? '/reviews/' + editingId : '/reviews', {
+      method: isEdit ? 'PUT' : 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+
+    if (!res.ok) {
+      showMsg(t('errSave'));
+      return;
+    }
+    closeForm();
+    await load();
+  };
+
+  $('logoutBtn').onclick = async () => {
+    try {
+      await fetch('/logout', { method: 'POST' });
+    } catch (err) {
+      // 서버에 연결되지 않아도 로그인 페이지로 이동
+    }
+    location.href = '/login.html';
+  };
+
+  // ---------- 시작 ----------
+  initLangSelect(onLangChange);
+  initPickers();
+  renderStarInput();
+  updateStatusFields();
+  refreshFormTexts();
+  loadNickname();
+  load().catch((err) => {
+    if (err.message !== 'unauthorized') {
+      $('list').innerHTML = `<div class="card empty">${esc(t('errLoad'))}</div>`;
+    }
+  });
+</script>
+</body>
+</html>

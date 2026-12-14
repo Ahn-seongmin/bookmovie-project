@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: bookmovie
+
+  datasource:
+    url: jdbc:h2:file:./data/bookmovie;AUTO_SERVER=TRUE
+    username: sa
+    password:
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc:
+          time_zone: Asia/Seoul
+    open-in-view: false
+    show-sql: true
+
+server:
+  port: 8081
+
+app:
+  reminder:
+    cron: "0 0 9 * * *"
+  admin:
+    email: "admin@example.com"
+    password: "${ADMIN_PASSWORD:admin1234}"
+    nickname: "관리자"
