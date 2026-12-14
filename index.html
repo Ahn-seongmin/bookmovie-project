@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>독서·영화 기록 서비스 - 프로젝트 제출</title>
+<style>
+:root {
+  --bg: #f5f6fa; --card: #fff; --text: #1f2430; --sub: #6b7280; --line: #e5e7eb;
+  --primary: #4f6ef7; --primary-dark: #3d58d6; --danger: #e5484d; --star: #f5a623; --purple: #6a3fd6;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--text); line-height: 1.6;
+  font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+}
+a { color: var(--primary); }
+.hidden { display: none !important; }
+
+/* ---------- 페이지 상단 ---------- */
+.topnav {
+  position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,.92); backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line);
+}
+.topnav .in { max-width: 980px; margin: 0 auto; padding: 10px 20px; display: flex; gap: 6px 18px; flex-wrap: wrap; align-items: center; }
+.topnav b { margin-right: auto; }
+.topnav a { text-decoration: none; font-size: 14px; color: #444; }
+.topnav select { padding: 4px 8px; border: 1px solid #ccd; border-radius: 6px; font: inherit; font-size: 13px; background: #fff; }
+.topnav a:hover { color: var(--primary); }
+
+.wrap { max-width: 980px; margin: 0 auto; padding: 0 20px 80px; }
+.hero { padding: 56px 0 28px; }
+.hero h1 { font-size: 34px; margin: 0 0 8px; line-height: 1.25; }
+.hero p { font-size: 17px; color: #444; margin: 0 0 18px; max-width: 680px; }
+.meta { color: var(--sub); font-size: 13px; }
+.badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.chip-b { background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 600; }
+
+section { margin-top: 48px; }
+section > h2 { font-size: 24px; margin: 0 0 6px; }
+section > .lead { color: var(--sub); margin: 0 0 18px; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.box { background: var(--card); border-radius: 14px; padding: 18px 20px; box-shadow: 0 1px 4px rgba(0,0,0,.07); }
+.box h3 { margin: 0 0 6px; font-size: 16px; }
+.box p, .box li { margin: 0; font-size: 14px; color: #444; }
+.box ul { margin: 6px 0 0; padding-left: 18px; }
+
+table.t { width: 100%; border-collapse: collapse; font-size: 13.5px; background: var(--card); border-radius: 12px; overflow: hidden; }
+table.t th, table.t td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.t th { background: #f0f2f8; font-size: 12px; color: var(--sub); }
+.scroll-x { overflow-x: auto; }
+code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; }
+code { background: #eef0f6; padding: 1px 6px; border-radius: 5px; }
+pre { background: #1f2430; color: #e6e9f2; padding: 16px 18px; border-radius: 12px; overflow-x: auto; font-size: 13px; line-height: 1.6; margin: 0; }
+.role { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+.role.pub { background: #eceef2; color: #555; }
+.role.login { background: #e0f5ea; color: #1a8a4a; }
+.role.admin { background: #efe6ff; color: var(--purple); }
+
+.erd { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+.ent { background: #fff; border: 2px solid #c9d2ff; border-radius: 10px; overflow: hidden; font-size: 12.5px; }
+.ent h4 { margin: 0; background: #e8ecff; padding: 6px 10px; font-size: 13px; }
+.ent div { padding: 3px 10px; border-top: 1px solid #eef0f8; }
+.ent .pk { font-weight: 700; } .ent .fk { color: var(--purple); }
+.rel { margin-top: 12px; font-size: 13.5px; color: #444; }
+.rel li { margin: 2px 0; }
+
+.notice {
+  background: #fff8e1; border: 1px solid #ffe08a; border-radius: 12px; padding: 12px 16px; font-size: 14px; margin-bottom: 14px;
+}
+
+/* ---------- 체험 데모 ---------- */
+#bmApp { background: #eef0f6; border: 1px solid var(--line); border-radius: 16px; padding: 18px; min-height: 360px; }
+#bmApp .bm-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-bottom: 16px; }
+#bmApp .bm-nav, #bmApp .bm-right { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+#bmApp .bm-nick { font-size: 13px; color: var(--sub); }
+#bmApp .bm-nick b { color: var(--text); }
+.bm-card { background: #fff; border-radius: 14px; padding: 18px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.07); }
+.bm-card h3 { margin: 0 0 4px; font-size: 16px; }
+#bmApp label { display: block; margin: 12px 0 4px; font-size: 13px; font-weight: 600; color: #555; }
+#bmApp input, #bmApp select, #bmApp textarea {
+  width: 100%; padding: 9px 10px; border: 1px solid #ccd0d5; border-radius: 8px; font-size: 14px; font-family: inherit; background: #fff;
+}
+#bmApp input:focus, #bmApp select:focus, #bmApp textarea:focus { outline: 2px solid rgba(79,110,247,.35); border-color: var(--primary); }
+#bmApp textarea { resize: vertical; min-height: 64px; }
+#bmApp select.auto { width: auto; }
+.bm-row { display: flex; gap: 12px; flex-wrap: wrap; } .bm-row > div { flex: 1; min-width: 160px; }
+.bm-btn { padding: 9px 14px; border: none; border-radius: 8px; background: var(--primary); color: #fff; font-size: 14px; cursor: pointer; font-family: inherit; }
+.bm-btn:hover { background: var(--primary-dark); }
+.bm-btn.sec { background: #e3e6ea; color: #333; } .bm-btn.sec:hover { background: #d3d7dc; }
+.bm-btn.danger { background: var(--danger); } .bm-btn.danger:hover { background: #c93a3f; }
+.bm-btn.purple { background: var(--purple); } .bm-btn.purple:hover { background: #5632b0; }
+.bm-btn.purple:disabled { background: #cfd3da; cursor: default; }
+.bm-btn.sm { padding: 5px 10px; font-size: 12px; }
+.bm-btn.nav { background: #fff; color: #444; border: 1px solid var(--line); }
+.bm-btn.nav.on { background: var(--primary); color: #fff; border-color: var(--primary); }
+.bm-btn.block { width: 100%; padding: 12px; font-size: 15px; margin-bottom: 14px; }
+.bm-actions { margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; }
+.bm-msg { margin-top: 10px; font-size: 13px; color: var(--danger); min-height: 18px; }
+.bm-login { max-width: 400px; margin: 0 auto; }
+.bm-lang-row { text-align: right; margin-bottom: 10px; }
+.bm-tabs { display: flex; gap: 8px; margin-bottom: 4px; }
+.bm-tabs button { flex: 1; background: #e3e6ea; color: #333; } .bm-tabs button.on { background: var(--primary); color: #fff; }
+.bm-hint { font-size: 12.5px; color: var(--sub); margin: 12px 0 0; }
+.bm-quick { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.bm-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+.bm-stats.three { grid-template-columns: repeat(3, 1fr); }
+.bm-stat { background: #fff; border-radius: 12px; padding: 12px 8px; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,.07); }
+.bm-stat .n { font-size: 22px; font-weight: 800; } .bm-stat .l { font-size: 12px; color: var(--sub); }
+.bm-reminder { background: #fff8e1; border: 1px solid #ffe08a; border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+.bm-reminder .rt { font-weight: 700; margin-bottom: 6px; }
+.bm-reminder .ri { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 0; font-size: 14px; }
+.bm-reminder small { color: #a86b00; }
+.bm-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+.bm-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.bm-chip { padding: 6px 13px; border-radius: 999px; background: #e3e6ea; color: #333; font-size: 13px; border: none; cursor: pointer; font-family: inherit; }
+.bm-chip.on { background: var(--primary); color: #fff; }
+.bm-search { flex: 1; min-width: 150px; }
+.bm-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+.bm-acts { display: flex; gap: 6px; flex-wrap: wrap; }
+.bm-title { font-size: 16px; font-weight: 700; }
+.bm-card.hasp { display: flex; gap: 14px; align-items: flex-start; }
+.bm-cbody { flex: 1; min-width: 0; }
+.bm-poster { width: 66px; height: 96px; flex: none; border-radius: 6px; object-fit: cover; background: #e9ecf1; box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+.bm-poster.ph { display: flex; align-items: center; justify-content: center; font-size: 26px; color: #fff; box-shadow: none; }
+.bm-poster.ph.BOOK { background: linear-gradient(160deg, #5b8def, #2b5fd9); } .bm-poster.ph.MOVIE { background: linear-gradient(160deg, #ff8a6b, #d9482b); }
+.bm-poster-row { display: flex; gap: 14px; align-items: flex-start; margin-top: 6px; }
+.bm-poster-row .bm-poster { width: 80px; height: 116px; }
+.bm-poster-row .pf { flex: 1; min-width: 0; }
+.bm-poster-row .pf .bm-actions { margin-top: 6px; }
+.bm-poster-hint { font-size: 12px; color: var(--sub); margin-top: 4px; }
+.bm-badge { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; margin-right: 4px; vertical-align: middle; }
+.bm-badge.BOOK { background: #e6f0ff; color: #2b5fd9; } .bm-badge.MOVIE { background: #ffe9e6; color: #d9482b; }
+.bm-badge.WISHLIST { background: #fff4d6; color: #a86b00; } .bm-badge.IN_PROGRESS { background: #e0f5ea; color: #1a8a4a; }
+.bm-badge.DONE { background: #eceef2; color: #555; } .bm-badge.ADMIN { background: #efe6ff; color: var(--purple); margin-left: 4px; }
+.bm-meta { color: var(--sub); font-size: 13px; margin-top: 3px; }
+.bm-due { color: #d9482b; font-weight: 600; }
+.bm-stars { color: var(--star); font-size: 17px; letter-spacing: 2px; margin-top: 4px; }
+.bm-memo { margin-top: 6px; white-space: pre-wrap; font-size: 14px; }
+.bm-empty { text-align: center; color: #888; padding: 26px 0; }
+.bm-stars-in { display: flex; gap: 2px; }
+.bm-stars-in button, .bm-my button { background: none; border: none; cursor: pointer; font-size: 26px; line-height: 1; color: #d1d5db; padding: 0 1px; }
+.bm-stars-in button.on, .bm-my button.on { color: var(--star); }
+.bm-my { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--sub); }
+.bm-my button { font-size: 21px; }
+.bm-rating-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin-top: 8px; }
+.bm-avg { font-size: 14px; color: var(--sub); } .bm-avg b { color: var(--star); font-size: 16px; }
+.bm-sub { color: var(--sub); font-size: 14px; margin: 0 0 12px; }
+.bm-desc { margin-top: 6px; font-size: 14px; white-space: pre-wrap; }
+.bm-comments { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 4px; }
+.bm-comment { padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.bm-chead { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; color: var(--sub); }
+.bm-cbody { margin-top: 3px; white-space: pre-wrap; }
+.bm-cempty { text-align: center; color: #888; font-size: 13px; padding: 10px 0; }
+.bm-cform { display: flex; gap: 8px; margin-top: 8px; }
+.bm-cform input { flex: 1; }
+.bm-me { display: inline-block; padding: 0 6px; border-radius: 999px; background: #e6f0ff; color: #2b5fd9; font-size: 11px; font-weight: 700; margin-left: 4px; }
+.bm-tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.bm-tbl th, .bm-tbl td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.bm-tbl th { font-size: 12px; color: var(--sub); }
+.bm-who { margin-top: 4px; font-size: 12px; color: var(--sub); }
+.bm-toast {
+  position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); background: #222; color: #fff;
+  padding: 9px 18px; border-radius: 999px; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 50;
+}
+.bm-toast.show { opacity: .95; }
+
+@media (max-width: 560px) {
+  .hero h1 { font-size: 26px; }
+  .bm-stats { grid-template-columns: repeat(2, 1fr); }
+  .bm-stats.three { grid-template-columns: repeat(3, 1fr); }
+}
+
+
+/* ===== 서비스 구조도 ===== */
+.arch { display: flex; flex-direction: column; gap: 10px; }
+.arch .zone { border: 2px dashed #c9d2ff; border-radius: 14px; padding: 12px; background: #fafbff; }
+.arch .zone > .zt { font-size: 12px; font-weight: 700; color: var(--primary-dark); margin-bottom: 8px; }
+.arch .flow { display: flex; align-items: stretch; gap: 8px; flex-wrap: wrap; }
+.arch .node { flex: 1 1 150px; background: #fff; border: 2px solid #c9d2ff; border-radius: 10px; padding: 9px 11px; font-size: 12.5px; }
+.arch .node b { display: block; font-size: 13.5px; margin-bottom: 3px; }
+.arch .node small { display: block; color: var(--sub); line-height: 1.45; }
+.arch .node.sec { border-color: #f1c0c2; background: #fff7f7; }
+.arch .node.db { border-color: #b7e0c8; background: #f4fbf7; }
+.arch .node.sched { border-color: #ffe08a; background: #fffbea; }
+.arch .arr { align-self: center; font-size: 18px; color: var(--primary); font-weight: 700; }
+.arch .link { text-align: center; font-size: 12px; color: var(--sub); }
+.arch .link b { color: var(--primary-dark); }
+.arch .mods { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin-top: 8px; }
+.arch .mod { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 12px; }
+.arch .mod b { color: var(--primary-dark); }
+@media (max-width: 640px) { .arch .arr { transform: rotate(90deg); width: 100%; text-align: center; } }
+
+/* ===== 시연 영상 ===== */
+.vid-frame { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #111; border-radius: 12px; overflow: hidden; }
+.vid-frame video, .vid-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
+.vid-empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #aab; text-align: center; padding: 16px; }
+.vid-empty .ic { font-size: 44px; }
+.vid-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+.vid-tools input[type=text] { flex: 1; min-width: 220px; padding: 9px 12px; border: 1px solid #ccd; border-radius: 8px; font: inherit; }
+.vid-tools label.bm-btn { cursor: pointer; }
+.vid-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.vid-card { background: #fff; border-radius: 12px; padding: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+.vid-card h3 { margin: 0 0 4px; font-size: 17px; }
+.vid-card .sub { margin: 0 0 10px; font-size: 13px; color: #667; }
+.vid-card.admin { border-top: 4px solid #d9534f; } .vid-card.user { border-top: 4px solid #4a7bd0; }
+.vid-card .vid-tools input[type=text] { min-width: 120px; }
+@media (max-width: 800px) { .vid-grid { grid-template-columns: 1fr; } }
+@media print {
+  .topnav { display: none; }
+  #demo, #video .vid-tools { display: none; }
+  .box, table.t { box-shadow: none; border: 1px solid #ddd; }
+  body { background: #fff; }
+}
+</style>
+</head>
+<body>
+
+<nav class="topnav"><div class="in">
+  <b data-i18n="brand">📚🎬 독서·영화 기록 서비스</b>
+  <a href="#intro" data-i18n="nIntro">소개</a>
+  <a href="#features" data-i18n="nFeat">기능</a>
+  <a href="#video" data-i18n="nVideo">시연 영상</a>
+  <a href="#demo" data-i18n="nDemo">체험 데모</a>
+  <a href="#structure" data-i18n="nStruct">구조</a>
+  <a href="#run" data-i18n="nRun">실행 방법</a>
+  <select id="pgLang" aria-label="Language"><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option></select>
+</div></nav>
+
+<div class="wrap">
+
+  <!-- ===== 소개 ===== -->
+  <header class="hero" id="intro">
+    <h1 data-i18n="heroH">독서·영화 기록 서비스</h1>
+    <p data-i18n="heroP">책과 영화를 기록하고, 별점과 메모를 남기고, 관리자가 고른 추천 작품에 다른 사용자들이 별점과 댓글을 다는 개인 프로젝트입니다.</p>
+    <div class="meta" data-i18n="heroMeta">작성일 2026-12-08 <!-- 제출자 이름: 여기에 추가 --></div>
+    <div class="badges">
+      <span class="chip-b">Java 21</span><span class="chip-b">Spring Boot</span><span class="chip-b">Spring Data JPA</span>
+      <span class="chip-b">Spring Security</span><span class="chip-b">H2 Database</span><span class="chip-b">Gradle</span>
+      <span class="chip-b">HTML / CSS / JavaScript</span>
+    </div>
+  </header>
+
+  <!-- ===== 기능 ===== -->
+  <section id="features">
+    <h2 data-i18n="featH">주요 기능</h2>
+    <p class="lead" data-i18n="featLead">백엔드(REST API)와 화면(정적 HTML)을 한 프로젝트에서 직접 구현했습니다.</p>
+    <div class="grid">
+      <div class="box"><h3 data-i18n="f1h">🔐 회원가입 · 로그인</h3><p data-i18n="f1p">비밀번호는 BCrypt로 암호화하여 저장하고, 세션 기반으로 로그인 상태를 유지합니다.</p></div>
+      <div class="box"><h3 data-i18n="f2h">📝 기록 관리 (CRUD)</h3><p data-i18n="f2p">책과 영화를 등록, 조회, 수정, 삭제합니다. 본인의 기록만 접근할 수 있도록 서버에서 검사합니다.</p></div>
+      <div class="box"><h3 data-i18n="f3h">📌 상태 관리와 예정일 알림</h3><p data-i18n="f3p">찜 → 진행 중 → 완료 상태를 관리하고, 예정일이 된 기록을 화면 상단에 알립니다. 서버 스케줄러가 매일 오전 9시에 대상을 조회합니다.</p></div>
+      <div class="box"><h3 data-i18n="f4h">🛡 관리자 / 유저 권한 분리</h3><p data-i18n="f4p">회원을 <code>USER</code>, <code>ADMIN</code>으로 나누고 주소별 접근 권한을 서버(Spring Security)에서 강제합니다.</p></div>
+      <div class="box"><h3 data-i18n="f5h">✨ 추천 작품 · 별점 · 댓글</h3><p data-i18n="f5p">관리자가 추천 작품을 등록하면 모든 로그인 사용자가 별점(1~5)과 댓글을 남기고 내 찜 목록에 담을 수 있습니다. 댓글은 작성자 본인과 관리자만 삭제합니다.</p></div>
+      <div class="box"><h3 data-i18n="f6h">🗂 관리자 페이지</h3><p data-i18n="f6p">전체 회원과 전체 기록을 조회하고, 회원별·상태별 필터와 검색을 제공합니다. 비밀번호는 응답에 포함하지 않습니다.</p></div>
+      <div class="box"><h3 data-i18n="f7h">🌏 다국어 · 달력</h3><p data-i18n="f7p">한국어, English, 日本語를 선택하면 화면 문구와 달력이 함께 바뀌고, 선택한 언어는 브라우저에 저장됩니다.</p></div>
+      <div class="box"><h3 data-i18n="f8h">✅ 입력 검증</h3><p data-i18n="f8p">제목 필수, 별점 범위, 글자 수 제한 등을 서버(Bean Validation)에서 검증하고 잘못된 요청은 400 응답으로 거부합니다.</p></div>
+    </div>
+  </section>
+
+  <!-- ===== 시연 영상 ===== -->
+  <section id="video">
+    <h2 data-i18n="nVideo">시연 영상</h2>
+    <p class="lead" data-i18n="vidLead">관리자 영역과 유저 영역을 나누어, 각각 실제 서비스를 사용하는 모습을 담았습니다.</p>
+    <div class="vid-grid">
+      <div class="vid-card admin" data-vid="admin">
+        <h3 data-i18n="vaH">🛡️ 관리자 영역</h3>
+        <p class="sub" data-i18n="vaSub">관리자(ADMIN) 계정으로 로그인한 화면</p>
+        <div class="vid-frame">
+          <div class="vid-empty"><div class="ic">🎬</div><b data-i18n="vaEmpty">🛡️ 관리자 영역 자리</b><span style="font-size:13px" data-i18n="vEmptyHint">파일을 고르거나 링크를 붙여넣으세요.</span></div>
+        </div>
+        <ul style="margin:10px 0 0;padding-left:18px;font-size:13px;color:#445"><li data-i18n="vaL1">전체 회원 · 전체 기록 조회 (관리 페이지)</li><li data-i18n="vaL2">추천 작품 등록 · 수정 · 삭제</li><li data-i18n="vaL3">회원 기록 필터/검색</li></ul>
+        <div class="vid-tools">
+          <label class="bm-btn sec"><span data-i18n="vSel">📁 파일 선택</span><input type="file" class="vidFile" accept="video/*" hidden></label>
+          <input type="text" class="vidUrl" data-i18n-ph="vPh" placeholder="유튜브 / Vimeo / .mp4 링크">
+          <button class="bm-btn vidGo" type="button" data-i18n="vGo">불러오기</button>
+        </div>
+      </div>
+      <div class="vid-card user" data-vid="user">
+        <h3 data-i18n="vuH">👤 유저 영역</h3>
+        <p class="sub" data-i18n="vuSub">일반 유저(USER) 계정으로 로그인한 화면</p>
+        <div class="vid-frame">
+          <div class="vid-empty"><div class="ic">🎬</div><b data-i18n="vuEmpty">👤 유저 영역 자리</b><span style="font-size:13px" data-i18n="vEmptyHint">파일을 고르거나 링크를 붙여넣으세요.</span></div>
+        </div>
+        <ul style="margin:10px 0 0;padding-left:18px;font-size:13px;color:#445"><li data-i18n="vuL1">회원가입 · 로그인</li><li data-i18n="vuL2">내 기록장: 볼 예정/보는 중/완료, 별점, 예정일 알림</li><li data-i18n="vuL3">추천 목록 보기 · 평점 · 댓글 · 위시 담기</li></ul>
+        <div class="vid-tools">
+          <label class="bm-btn sec"><span data-i18n="vSel">📁 파일 선택</span><input type="file" class="vidFile" accept="video/*" hidden></label>
+          <input type="text" class="vidUrl" data-i18n-ph="vPh" placeholder="유튜브 / Vimeo / .mp4 링크">
+          <button class="bm-btn vidGo" type="button" data-i18n="vGo">불러오기</button>
+        </div>
+      </div>
+    </div>
+    <div class="notice" style="margin-top:10px" data-i18n="vNote">ⓘ 버튼으로 고른 영상은 <b>미리보기용</b>이라 새로고침하면 사라집니다. 제출용으로 고정하려면 파일 아래쪽 <code>&lt;script id="videoConfig"&gt;</code>의 <code>admin</code>, <code>user</code> 항목에 각각 <code>file</code>(예: <code>admin.mp4</code>, <code>user.mp4</code> — HTML과 같은 폴더에 두기) 또는 <code>url</code>(유튜브 링크)을 적으세요.</div>
+  </section>
+
+  <!-- ===== 체험 데모 ===== -->
+  <section id="demo">
+    <h2 data-i18n="nDemo">체험 데모</h2>
+    <p class="lead" data-i18n="demoLead">서버 없이 이 파일만으로 체험할 수 있는 버전입니다. 위 기능을 직접 눌러볼 수 있습니다.</p>
+    <div class="notice" data-i18n="demoNote">ⓘ 이 데모는 <b>브라우저 저장소(localStorage)</b>에서 동작하는 체험판입니다. 실제 서비스는 Spring Boot 서버와 DB로 동작하며, 이 데모의 계정과 데이터는 이 브라우저 안에만 저장됩니다. 로그인 화면의 <b>관리자로 체험</b>, <b>일반 유저로 체험</b> 버튼으로 바로 들어가 볼 수 있습니다.</div>
+    <noscript><div class="notice">데모를 실행하려면 JavaScript를 켜주세요.</div></noscript>
+    <div id="bmApp"></div>
+  </section>
+
+  <!-- ===== 구조 ===== -->
+  <section id="structure">
+    <h2 data-i18n="nStruct">구조</h2>
+
+    <h3 style="margin:18px 0 8px;" data-i18n="archH">서비스 구조도</h3>
+    <div class="arch">
+      <div class="zone"><div class="zt" data-i18n="azClient">🌐 화면 (브라우저)</div>
+        <div class="flow"><div class="node"><b data-i18n="anPages">정적 HTML / JS</b><small data-i18n="anPagesD">index · login · recommend · admin.html<br>다국어(i18n), fetch API</small></div><span class="arr">+</span><div class="node"><b data-i18n="anSession">🍪 세션 쿠키</b><small data-i18n="anSessionD">로그인 상태 유지<br>401이면 로그인 화면으로</small></div></div>
+      </div>
+      <div class="link">↓ <b data-i18n="alink1">REST API (JSON) · 쿠키</b> ↓</div>
+      <div class="zone"><div class="zt" data-i18n="azServer">⚙️ 서버 (Spring Boot 4 · Java 21 · 포트 8081)</div>
+        <div class="flow"><div class="node sec"><b data-i18n="anSec">🛡 Spring Security</b><small data-i18n="anSecD">로그인(BCrypt)<br>주소별 권한 USER / ADMIN</small></div><span class="arr">→</span><div class="node"><b data-i18n="anCtrl">Controller</b><small data-i18n="anCtrlD">요청 접수 · 입력 검증(@Valid)<br>JSON ↔ 요청/응답 record</small></div><span class="arr">→</span><div class="node"><b data-i18n="anSvc">Service</b><small data-i18n="anSvcD">업무 규칙 · 본인 기록만 접근<br>트랜잭션 · 별점 평균 계산</small></div><span class="arr">→</span><div class="node"><b data-i18n="anRepo">Repository</b><small data-i18n="anRepoD">Spring Data JPA<br>조회 · 저장 · 삭제</small></div></div>
+        <div class="flow" style="margin-top:8px;"><div class="node sched"><b data-i18n="anSched">⏰ 스케줄러</b><small data-i18n="anSchedD">매일 오전 9시<br>예정일이 된 기록 조회</small></div><div class="node sched"><b data-i18n="anInit">🔑 AdminInitializer</b><small data-i18n="anInitD">서버 시작 시 관리자 계정<br>자동 생성 / 승격</small></div></div>
+        <div class="zt" style="margin-top:10px;" data-i18n="archMods">기능별 패키지</div>
+        <div class="mods" style="margin-top:0;"><div class="mod"><b>member</b><br><span data-i18n="mMember">회원 · 로그인 · 권한</span></div><div class="mod"><b>review</b><br><span data-i18n="mReview">내 기록 · 상태 · 예정일 알림 · 포스터</span></div><div class="mod"><b>recommendation</b><br><span data-i18n="mRec">추천 · 별점 · 댓글 · 찜 담기</span></div><div class="mod"><b>admin</b><br><span data-i18n="mAdmin">전체 회원 · 전체 기록 조회</span></div></div>
+      </div>
+      <div class="link">↓ <b data-i18n="alink2">JPA / Hibernate</b> ↓</div>
+      <div class="zone"><div class="zt" data-i18n="azData">💾 데이터</div>
+        <div class="flow"><div class="node db"><b data-i18n="anDb">H2 파일 DB</b><small data-i18n="anDbD">./data/bookmovie<br>MEMBER · REVIEW · RECOMMENDATION<br>RECOMMENDATION_RATING · RECOMMENDATION_COMMENT</small></div></div>
+      </div>
+    </div>
+
+    <h3 style="margin:18px 0 8px;" data-i18n="ermH">데이터 모델 (ERD)</h3>
+    <div class="erd">
+      <div class="ent"><h4>MEMBER</h4><div class="pk">id (PK)</div><div>email (unique)</div><div>password (BCrypt)</div><div>nickname</div><div>role (USER / ADMIN)</div><div>created_at, updated_at</div></div>
+      <div class="ent"><h4 data-i18n="eReview">REVIEW (내 기록)</h4><div class="pk">id (PK)</div><div class="fk">member_id (FK)</div><div>type (BOOK / MOVIE)</div><div>title, creator</div><div>poster_url</div><div>rating, memo</div><div>status (WISHLIST / IN_PROGRESS / DONE)</div><div>consumed_date, planned_date</div></div>
+      <div class="ent"><h4>RECOMMENDATION</h4><div class="pk">id (PK)</div><div>type, title, creator</div><div>poster_url</div><div data-i18n="eDesc">description (추천 이유)</div><div>created_at, updated_at</div></div>
+      <div class="ent"><h4>RECOMMENDATION_RATING</h4><div class="pk">id (PK)</div><div class="fk">recommendation_id (FK)</div><div class="fk">member_id (FK)</div><div>score (1~5)</div><div>unique (recommendation, member)</div></div>
+      <div class="ent"><h4>RECOMMENDATION_COMMENT</h4><div class="pk">id (PK)</div><div class="fk">recommendation_id (FK)</div><div class="fk">member_id (FK)</div><div data-i18n="eContent">content (500자)</div></div>
+    </div>
+    <ul class="rel">
+      <li data-i18n="r1">MEMBER 1 : N REVIEW — 한 회원이 여러 기록을 가집니다.</li>
+      <li data-i18n="r2">RECOMMENDATION 1 : N RECOMMENDATION_RATING — 작품 하나에 여러 사람의 별점이 달리고, 회원당 하나만 남길 수 있습니다.</li>
+      <li data-i18n="r3">RECOMMENDATION 1 : N RECOMMENDATION_COMMENT — 작품 하나에 여러 댓글이 달립니다.</li>
+      <li data-i18n="r4">MEMBER 1 : N RECOMMENDATION_RATING, RECOMMENDATION_COMMENT — 별점과 댓글은 작성자(회원)와 연결됩니다.</li>
+    </ul>
+
+    <h3 style="margin:26px 0 8px;" data-i18n="apiH">API 목록</h3>
+    <div class="scroll-x"><table class="t">
+      <thead><tr><th data-i18n="thM">메서드</th><th data-i18n="thU">주소</th><th data-i18n="thP">권한</th><th data-i18n="thD">설명</th></tr></thead>
+      <tbody>
+        <tr><td>POST</td><td class="mono">/members</td><td><span class="role pub" data-i18n="pPub">공개</span></td><td data-i18n="a1">회원가입</td></tr>
+        <tr><td>POST</td><td class="mono">/login</td><td><span class="role pub" data-i18n="pPub">공개</span></td><td data-i18n="a2">로그인 (세션 발급)</td></tr>
+        <tr><td>GET</td><td class="mono">/members/me</td><td><span class="role login" data-i18n="pLogin">로그인</span></td><td data-i18n="a3">내 정보 (닉네임, 권한)</td></tr>
+        <tr><td>GET / POST</td><td class="mono">/reviews</td><td><span class="role login" data-i18n="pLogin">로그인</span></td><td data-i18n="a4">내 기록 목록 / 등록</td></tr>
+        <tr><td>GET</td><td class="mono">/reviews/reminders</td><td><span class="role login" data-i18n="pLogin">로그인</span></td><td data-i18n="a5">예정일이 된 미완료 기록</td></tr>
+        <tr><td>GET / PUT / DELETE</td><td class="mono">/reviews/{id}</td><td><span class="role login" data-i18n="pOwn">본인</span></td><td data-i18n="a6">내 기록 조회 / 수정 / 삭제 (남의 기록은 403)</td></tr>
+        <tr><td>GET</td><td class="mono">/recommendations</td><td><span class="role login" data-i18n="pLogin">로그인</span></td><td data-i18n="a7">추천 목록 (평균 별점, 내 별점, 댓글 수 포함)</td></tr>
+        <tr><td>POST</td><td class="mono">/recommendations/{id}/wish</td><td><span class="role login" data-i18n="pLogin">로그인</span></td><td data-i18n="a8">추천 작품을 내 찜 목록에 담기</td></tr>
+        <tr><td>PUT</td><td class="mono">/recommendations/{id}/rating</td><td><span class="role login" data-i18n="pLogin">로그인</span></td><td data-i18n="a9">내 별점 남기기 / 바꾸기</td></tr>
+        <tr><td>GET / POST</td><td class="mono">/recommendations/{id}/comments</td><td><span class="role login" data-i18n="pLogin">로그인</span></td><td data-i18n="a10">댓글 목록 / 등록</td></tr>
+        <tr><td>DELETE</td><td class="mono">/recommendations/{id}/comments/{commentId}</td><td><span class="role login" data-i18n="pOwn">본인</span> <span class="role admin">ADMIN</span></td><td data-i18n="a11">댓글 삭제</td></tr>
+        <tr><td>POST</td><td class="mono">/recommendations</td><td><span class="role admin">ADMIN</span></td><td data-i18n="a12">추천 작품 등록</td></tr>
+        <tr><td>PUT / DELETE</td><td class="mono">/recommendations/{id}</td><td><span class="role admin">ADMIN</span></td><td data-i18n="a13">추천 작품 수정 / 삭제 (별점·댓글 함께 삭제)</td></tr>
+        <tr><td>GET</td><td class="mono">/admin/members</td><td><span class="role admin">ADMIN</span></td><td data-i18n="a14">전체 회원과 회원별 기록 수</td></tr>
+        <tr><td>GET</td><td class="mono">/admin/reviews</td><td><span class="role admin">ADMIN</span></td><td data-i18n="a15">모든 회원의 기록 (작성자 포함)</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3 style="margin:26px 0 8px;" data-i18n="pcH">프로젝트 구성</h3>
+    <pre>com.staybooking.bookmovie
+├── BookmovieApplication
+├── HealthController
+├── common/            BaseTimeEntity, JpaConfig, SchedulingConfig
+├── security/          SecurityConfig, LoginMember, CustomUserDetailsService
+├── member/            Member, Role, MemberRepository, MemberController, AdminInitializer
+├── review/            Review, ReviewStatus, WorkType, ReviewService,
+│                      ReviewController, ReviewReminderScheduler ...
+├── recommendation/    Recommendation, RecommendationRating, RecommendationComment,
+│                      RecommendationService, RecommendationController ...
+└── admin/             AdminController, AdminService
+
+resources/static/      index.html, login.html, recommend.html, admin.html,
+                       style.css, i18n*.js, nav.js</pre>
+
+    <h3 style="margin:26px 0 8px;" data-i18n="dpH">설계 포인트</h3>
+    <div class="grid">
+      <div class="box"><h3 data-i18n="d1h">계층 분리</h3><p data-i18n="d1p">Controller(요청 접수) → Service(업무 처리) → Repository(DB 접근)로 나누고, 요청/응답은 Entity를 그대로 노출하지 않고 전용 객체(record)로 주고받습니다.</p></div>
+      <div class="box"><h3 data-i18n="d2h">보안</h3><ul><li data-i18n="d2l1">비밀번호 BCrypt 암호화</li><li data-i18n="d2l2">주소별 권한(<code>hasRole("ADMIN")</code>)</li><li data-i18n="d2l3">본인 기록만 접근하도록 서비스에서 소유자 검사</li><li data-i18n="d2l4">화면에서 사용자 입력은 HTML 이스케이프하여 출력</li></ul></div>
+      <div class="box"><h3 data-i18n="d3h">데이터 무결성</h3><p data-i18n="d3p">별점은 (작품, 회원) 쌍에 unique 제약을 두어 중복 투표를 막고, 추천 작품 삭제 시 딸린 별점과 댓글을 먼저 정리합니다.</p></div>
+    </div>
+  </section>
+
+  <!-- ===== 실행 ===== -->
+  <section id="run">
+    <h2 data-i18n="nRun">실행 방법</h2>
+    <p class="lead" data-i18n="runLead">실제 서비스(서버 포함)를 로컬에서 실행하는 방법입니다.</p>
+    <div class="box">
+      <ul>
+        <li data-i18n="u1">준비물: JDK 21</li>
+        <li data-i18n="u2">실행: 프로젝트 폴더에서 <code>./gradlew bootRun</code> (또는 IntelliJ에서 <code>BookmovieApplication</code> 실행)</li>
+        <li data-i18n="u3">접속: <code>http://localhost:8081</code></li>
+        <li data-i18n="u4">DB: H2 파일 DB (<code>./data/bookmovie</code>)를 사용하며 별도 설치가 필요 없습니다.</li>
+        <li data-i18n="u5">관리자 계정: 서버가 켜질 때 <code>admin@example.com</code>이 자동 생성됩니다. 비밀번호는 환경변수 <code>ADMIN_PASSWORD</code>로 바꿀 수 있습니다. (개발 기본값은 학습용)</li>
+      </ul>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+     체험 데모 (서버 없이 localStorage 로 동작)
+     ============================================================ */
+  var KEY = 'bookmovie.demo.v1';
+  var LANG_KEY = 'bookmovie.demo.lang';
+  var root = document.getElementById('bmApp');
+  if (!root) return;
+
+  function $(s, el) { return (el || document).querySelector(s); }
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function fmt(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function today() { return fmt(new Date()); }
+  function addDays(n) { var d = new Date(); d.setDate(d.getDate() + n); return fmt(d); }
+  function nowIso() { var d = new Date(); return fmt(d) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':00'; }
+
+  /* ---------- 번역 ---------- */
+  var DICT = {
+    ko: {
+      appName: '📚🎬 내 기록장', login: '로그인', signup: '회원가입', email: '이메일', password: '비밀번호', nickname: '닉네임',
+      doLogin: '로그인', doSignup: '가입하기',
+      errLogin: '이메일 또는 비밀번호가 틀렸습니다.', errDup: '이미 사용 중인 이메일입니다.',
+      errInput: '이메일 형식, 비밀번호, 닉네임(30자 이내)을 확인해주세요.',
+      quickAdmin: '관리자로 체험', quickUser: '일반 유저로 체험',
+      demoHint: '체험 계정 — 관리자: admin@example.com / admin1234 · 유저: user1@example.com / 1234',
+      logout: '로그아웃', nickFmt: '{name}님', adminBadge: '관리자', resetDemo: '데모 초기화',
+      resetConfirm: '데모 데이터를 처음 상태로 되돌릴까요?',
+      navLog: '📚 내 기록장', navRec: '✨ 추천', navAdmin: '🛠 관리',
+      sWish: '찜', sProg: '진행 중', sDone: '완료', statAvg: '평균 별점',
+      addRecord: '+ 새 기록 추가', formNew: '새 기록 추가', formEdit: '기록 수정',
+      type: '종류', book: '책', movie: '영화', status: '상태',
+      stWish: '찜 (보고 싶음)', stProg: '진행 중', stDone: '완료',
+      poster: '포스터 / 표지', posterUrl: '이미지 주소(URL) 붙여넣기', posterPick: '📁 이미지 파일', posterRemove: '지우기', posterHint: '주소를 붙여넣거나 파일을 고르세요. 고른 파일은 이 브라우저에만 저장됩니다.', rating: '별점', title: '제목', creator: '저자 / 감독', consumed: '읽은/본 날짜', planned: '예정일 (알림)', memo: '메모',
+      add: '등록', save: '수정 저장', cancel: '취소', all: '전체', typeAll: '책+영화',
+      search: '제목, 저자/감독, 메모 검색',
+      emptyAll: '아직 기록이 없어요. 위의 버튼으로 첫 기록을 추가해보세요!', emptyFilter: '조건에 맞는 기록이 없어요.',
+      errTitle: '제목을 입력해주세요.', errRating: '완료한 기록에는 별점을 골라주세요.',
+      btnStart: '시작', btnFinish: '완료', btnFinishDo: '완료하기', btnEdit: '수정', btnDel: '삭제',
+      confirmDel: '이 기록을 삭제할까요?',
+      reminderTitle: '📅 예정일이 된 기록 {n}개', plannedFmt: '예정 {date}',
+      dToday: '오늘', dAfter: '{n}일 후', dAgo: '{n}일 지남',
+      recSub: '관리자가 고른 책과 영화예요. 별점과 댓글을 남기고, 마음에 들면 내 찜 목록에 담아보세요.',
+      recAdd: '+ 추천 작품 등록', recFormNew: '추천 작품 등록', recFormEdit: '추천 작품 수정', recDesc: '추천 이유',
+      wish: '+ 내 찜에 담기', wished: '내 찜 목록에 담았어요!', already: '이미 내 기록에 있는 작품이에요.',
+      noRating: '아직 별점이 없어요', myRating: '내 별점',
+      comments: '💬 댓글 {n}', commentPh: '댓글을 남겨보세요 (500자 이내)', post: '등록',
+      noComments: '아직 댓글이 없어요. 첫 댓글을 남겨보세요!', mine: '나', confirmDelComment: '이 댓글을 삭제할까요?',
+      recEmpty: '아직 추천 작품이 없어요.', recEmptyAdmin: '아직 추천 작품이 없어요. 위에서 첫 추천을 등록해보세요!',
+      confirmDelRec: '이 추천을 삭제할까요? 별점과 댓글도 함께 사라져요.',
+      toRec: '✨ 추천에 올리기', recDone: '✓ 추천됨', recPosted: '추천 작품으로 올렸어요!',
+      recReason: '추천 이유를 적어주세요 (비워도 돼요)',
+      tabMembers: '회원 목록', tabRecords: '전체 기록', adminMembers: '전체 회원', adminRecords: '전체 기록',
+      colNick: '닉네임', colEmail: '이메일', colCount: '기록 수', colJoined: '가입일', viewRecords: '기록 보기',
+      allMembers: '전체 회원', adminSearch: '제목, 작성자, 메모 검색'
+    },
+    en: {
+      appName: '📚🎬 My Log', login: 'Log in', signup: 'Sign up', email: 'Email', password: 'Password', nickname: 'Nickname',
+      doLogin: 'Log in', doSignup: 'Create account',
+      errLogin: 'Incorrect email or password.', errDup: 'This email is already in use.',
+      errInput: 'Please check the email format, password and nickname (up to 30 characters).',
+      quickAdmin: 'Try as admin', quickUser: 'Try as user',
+      demoHint: 'Demo accounts — admin: admin@example.com / admin1234 · user: user1@example.com / 1234',
+      logout: 'Log out', nickFmt: '{name}', adminBadge: 'Admin', resetDemo: 'Reset demo',
+      resetConfirm: 'Reset the demo data to its initial state?',
+      navLog: '📚 My Log', navRec: '✨ Picks', navAdmin: '🛠 Admin',
+      sWish: 'Wishlist', sProg: 'In progress', sDone: 'Done', statAvg: 'Avg. rating',
+      addRecord: '+ Add record', formNew: 'Add a record', formEdit: 'Edit record',
+      type: 'Type', book: 'Book', movie: 'Movie', status: 'Status',
+      stWish: 'Wishlist (want to)', stProg: 'In progress', stDone: 'Done',
+      poster: 'Poster / cover', posterUrl: 'Paste image URL', posterPick: '📁 Image file', posterRemove: 'Remove', posterHint: 'Paste an address or choose a file. A chosen file is stored only in this browser.', rating: 'Rating', title: 'Title', creator: 'Author / Director', consumed: 'Date finished', planned: 'Planned date (reminder)', memo: 'Notes',
+      add: 'Add', save: 'Save changes', cancel: 'Cancel', all: 'All', typeAll: 'Books + Movies',
+      search: 'Search title, author/director, notes',
+      emptyAll: 'No records yet. Add your first one with the button above!', emptyFilter: 'No records match your filters.',
+      errTitle: 'Please enter a title.', errRating: 'Please pick a rating for a finished record.',
+      btnStart: 'Start', btnFinish: 'Finish', btnFinishDo: 'Mark done', btnEdit: 'Edit', btnDel: 'Delete',
+      confirmDel: 'Delete this record?',
+      reminderTitle: '📅 {n} record(s) due', plannedFmt: 'Planned {date}',
+      dToday: 'Today', dAfter: 'in {n} day(s)', dAgo: '{n} day(s) overdue',
+      recSub: 'Books and movies picked by the admin. Rate them, leave a comment, and add the ones you like to your wishlist.',
+      recAdd: '+ Add recommendation', recFormNew: 'Add a recommendation', recFormEdit: 'Edit recommendation', recDesc: 'Why we recommend it',
+      wish: '+ Add to my wishlist', wished: 'Added to your wishlist!', already: 'This is already in your records.',
+      noRating: 'No ratings yet', myRating: 'My rating',
+      comments: '💬 Comments {n}', commentPh: 'Leave a comment (up to 500 characters)', post: 'Post',
+      noComments: 'No comments yet. Be the first!', mine: 'Me', confirmDelComment: 'Delete this comment?',
+      recEmpty: 'No recommendations yet.', recEmptyAdmin: 'No recommendations yet. Add the first one above!',
+      confirmDelRec: 'Delete this recommendation? Its ratings and comments will be removed too.',
+      toRec: '✨ Recommend this', recDone: '✓ Recommended', recPosted: 'Added to recommendations!',
+      recReason: 'Why do you recommend it? (optional)',
+      tabMembers: 'Members', tabRecords: 'All records', adminMembers: 'Members', adminRecords: 'Records',
+      colNick: 'Nickname', colEmail: 'Email', colCount: 'Records', colJoined: 'Joined', viewRecords: 'View records',
+      allMembers: 'All members', adminSearch: 'Search title, author, notes'
+    },
+    ja: {
+      appName: '📚🎬 マイ記録帳', login: 'ログイン', signup: '新規登録', email: 'メールアドレス', password: 'パスワード', nickname: 'ニックネーム',
+      doLogin: 'ログイン', doSignup: '登録する',
+      errLogin: 'メールアドレスまたはパスワードが違います。', errDup: 'このメールアドレスは既に使われています。',
+      errInput: 'メール形式、パスワード、ニックネーム（30文字以内）を確認してください。',
+      quickAdmin: '管理者で体験', quickUser: '一般ユーザーで体験',
+      demoHint: '体験用アカウント — 管理者: admin@example.com / admin1234 · ユーザー: user1@example.com / 1234',
+      logout: 'ログアウト', nickFmt: '{name}さん', adminBadge: '管理者', resetDemo: 'デモを初期化',
+      resetConfirm: 'デモデータを最初の状態に戻しますか？',
+      navLog: '📚 マイ記録帳', navRec: '✨ おすすめ', navAdmin: '🛠 管理',
+      sWish: '気になる', sProg: '進行中', sDone: '完了', statAvg: '平均評価',
+      addRecord: '+ 新しい記録', formNew: '新しい記録を追加', formEdit: '記録を編集',
+      type: '種類', book: '本', movie: '映画', status: 'ステータス',
+      stWish: '気になる（予定）', stProg: '進行中', stDone: '完了',
+      poster: 'ポスター / 表紙', posterUrl: '画像のURLを貼り付け', posterPick: '📁 画像ファイル', posterRemove: '削除', posterHint: 'URLを貼り付けるか、ファイルを選んでください。選んだファイルはこのブラウザにのみ保存されます。', rating: '評価', title: 'タイトル', creator: '著者 / 監督', consumed: '読んだ・観た日', planned: '予定日（通知）', memo: 'メモ',
+      add: '登録', save: '変更を保存', cancel: 'キャンセル', all: 'すべて', typeAll: '本＋映画',
+      search: 'タイトル・著者/監督・メモで検索',
+      emptyAll: 'まだ記録がありません。上のボタンから最初の記録を追加しましょう！', emptyFilter: '条件に合う記録がありません。',
+      errTitle: 'タイトルを入力してください。', errRating: '完了した記録には評価を選んでください。',
+      btnStart: '開始', btnFinish: '完了', btnFinishDo: '完了にする', btnEdit: '編集', btnDel: '削除',
+      confirmDel: 'この記録を削除しますか？',
+      reminderTitle: '📅 予定日になった記録 {n}件', plannedFmt: '予定 {date}',
+      dToday: '今日', dAfter: '{n}日後', dAgo: '{n}日経過',
+      recSub: '管理者が選んだ本と映画です。評価やコメントを残して、気に入ったら「気になる」リストに追加しましょう。',
+      recAdd: '+ おすすめ作品を登録', recFormNew: 'おすすめ作品を登録', recFormEdit: 'おすすめ作品を編集', recDesc: 'おすすめの理由',
+      wish: '+ 気になるに追加', wished: '「気になる」に追加しました！', already: 'すでに自分の記録にあります。',
+      noRating: 'まだ評価がありません', myRating: 'マイ評価',
+      comments: '💬 コメント {n}', commentPh: 'コメントを残しましょう（500文字以内）', post: '投稿',
+      noComments: 'まだコメントがありません。最初のコメントをどうぞ！', mine: '自分', confirmDelComment: 'このコメントを削除しますか？',
+      recEmpty: 'まだおすすめ作品がありません。', recEmptyAdmin: 'まだおすすめ作品がありません。上から最初の1件を登録しましょう！',
+      confirmDelRec: 'このおすすめを削除しますか？評価とコメントも一緒に消えます。',
+      toRec: '✨ おすすめに追加', recDone: '✓ おすすめ済み', recPosted: 'おすすめに追加しました！',
+      recReason: 'おすすめの理由を書いてください（空でもOK）',
+      tabMembers: '会員一覧', tabRecords: '全記録', adminMembers: '全会員', adminRecords: '全記録',
+      colNick: 'ニックネーム', colEmail: 'メール', colCount: '記録数', colJoined: '登録日', viewRecords: '記録を見る',
+      allMembers: '全会員', adminSearch: 'タイトル・作成者・メモで検索'
+    }
+  };
+
+  var lang = 'ko';
+  try {
+    var savedLang = localStorage.getItem(LANG_KEY);
+    if (savedLang && DICT[savedLang]) lang = savedLang;
+    else {
+      var nav = (navigator.language || 'ko').toLowerCase();
+      if (nav.indexOf('ja') === 0) lang = 'ja';
+      else if (nav.indexOf('en') === 0) lang = 'en';
+    }
+  } catch (e) { /* 저장소를 못 써도 계속 */ }
+
+  function T(key, p) {
+    var s = (DICT[lang] && DICT[lang][key]) || DICT.ko[key] || key;
+    if (p) for (var k in p) s = s.split('{' + k + '}').join(p[k]);
+    return s;
+  }
+
+  /* ---------- 데이터 ---------- */
+  function seed() {
+    return {
+      seq: { user: 3, review: 6, rec: 3, rating: 4, comment: 3 },
+      users: [
+        { id: 1, email: 'admin@example.com', password: 'admin1234', nickname: '관리자', role: 'ADMIN', createdAt: addDays(-30) + 'T09:00:00' },
+        { id: 2, email: 'user1@example.com', password: '1234', nickname: '유저1', role: 'USER', createdAt: addDays(-20) + 'T10:30:00' }
+      ],
+      reviews: [
+        { id: 1, memberId: 2, type: 'MOVIE', title: '인터스텔라', creator: '크리스토퍼 놀란', rating: 5, memo: '다시 봐도 좋다', consumedDate: addDays(-6), status: 'DONE', plannedDate: null, createdAt: addDays(-6) + 'T21:00:00' },
+        { id: 2, memberId: 2, type: 'BOOK', title: '클린 코드', creator: '로버트 C. 마틴', rating: 4, memo: '두고두고 읽고 싶은 책', consumedDate: addDays(-12), status: 'DONE', plannedDate: null, createdAt: addDays(-12) + 'T20:00:00' },
+        { id: 3, memberId: 2, type: 'BOOK', title: '사피엔스', creator: '유발 하라리', rating: 0, memo: '', consumedDate: null, status: 'WISHLIST', plannedDate: today(), createdAt: addDays(-3) + 'T12:00:00' },
+        { id: 4, memberId: 2, type: 'MOVIE', title: '오펜하이머', creator: '크리스토퍼 놀란', rating: 0, memo: '', consumedDate: null, status: 'IN_PROGRESS', plannedDate: addDays(2), createdAt: addDays(-2) + 'T18:00:00' },
+        { id: 5, memberId: 1, type: 'BOOK', title: '어린 왕자', creator: '생텍쥐페리', rating: 5, memo: '관리자의 기록', consumedDate: addDays(-9), status: 'DONE', plannedDate: null, createdAt: addDays(-9) + 'T19:00:00' }
+      ],
+      recs: [
+        { id: 1, type: 'BOOK', title: '미움받을 용기', creator: '기시미 이치로', description: '관계와 자존감에 대해 생각해보게 만드는 책이에요.', createdAt: addDays(-5) + 'T09:00:00' },
+        { id: 2, type: 'MOVIE', title: '인셉션', creator: '크리스토퍼 놀란', description: '꿈속의 꿈, 두 번 보면 더 재밌어요.', createdAt: addDays(-4) + 'T09:00:00' }
+      ],
+      ratings: [
+        { id: 1, recId: 1, memberId: 2, score: 5 },
+        { id: 2, recId: 1, memberId: 1, score: 4 },
+        { id: 3, recId: 2, memberId: 2, score: 4 }
+      ],
+      comments: [
+        { id: 1, recId: 1, memberId: 2, content: '읽고 나서 한동안 생각이 많아졌어요.', createdAt: addDays(-2) + 'T21:10:00' },
+        { id: 2, recId: 2, memberId: 1, content: '엔딩 장면이 오래 남아요.', createdAt: addDays(-1) + 'T22:00:00' }
+      ]
+    };
+  }
+
+  function load() {
+    try {
+      var s = localStorage.getItem(KEY);
+      if (s) {
+        var parsed = JSON.parse(s);
+        if (parsed && parsed.users && parsed.reviews && parsed.recs) return parsed;
+      }
+    } catch (e) { /* 깨진 데이터는 무시하고 새로 시작 */ }
+    return seed();
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { /* 무시 */ } }
+  function nextId(name) { return db.seq[name]++; }
+
+  var db = load();
+  var sessionId = null;
+  try { var sv = sessionStorage.getItem(KEY + '.s'); if (sv) sessionId = Number(sv); } catch (e) { /* 무시 */ }
+  function setSession(id) {
+    sessionId = id;
+    try {
+      if (id == null) sessionStorage.removeItem(KEY + '.s');
+      else sessionStorage.setItem(KEY + '.s', String(id));
+    } catch (e) { /* 무시 */ }
+  }
+  function me() { return db.users.find(function (u) { return u.id === sessionId; }) || null; }
+  function userById(id) { return db.users.find(function (u) { return u.id === id; }); }
+  function isAdmin() { var u = me(); return !!u && u.role === 'ADMIN'; }
+
+  /* ---------- 화면 상태 ---------- */
+  var RANK = { IN_PROGRESS: 0, WISHLIST: 1, DONE: 2 };
+  var view = 'log';
+  var ui;
+  function freshForm() {
+    return { type: 'BOOK', status: 'DONE', title: '', creator: '', poster: '', consumedDate: today(), plannedDate: '', memo: '' };
+  }
+  function resetUi() {
+    ui = {
+      loginMode: 'login',
+      filter: 'ALL', typeF: 'ALL', q: '',
+      formOpen: false, editingId: null, form: freshForm(), rating: 5,
+      recType: 'ALL', recFormOpen: false, recEditingId: null,
+      recForm: { type: 'BOOK', title: '', creator: '', poster: '', description: '' },
+      openComments: {}, drafts: {},
+      adminTab: 'members', adminMember: 'ALL', adminStatus: 'ALL', adminQ: ''
+    };
+  }
+  resetUi();
+
+  var toastTimer = null;
+  function toast(text) {
+    var el = $('#bmToast'); if (!el) return;
+    el.textContent = text; el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2400);
+  }
+
+  function ddayInfo(dateStr) {
+    var diff = Math.round((new Date(dateStr) - new Date(today())) / 86400000);
+    if (diff === 0) return { text: T('dToday'), due: true };
+    if (diff > 0) return { text: T('dAfter', { n: diff }), due: false };
+    return { text: T('dAgo', { n: -diff }), due: true };
+  }
+  function typeLabel(t) { return T(t === 'BOOK' ? 'book' : 'movie'); }
+  function statusLabel(s) { return T(s === 'WISHLIST' ? 'sWish' : s === 'IN_PROGRESS' ? 'sProg' : 'sDone'); }
+  function fmtDate(iso) { return String(iso || '').slice(0, 16).replace('T', ' '); }
+  function safePoster(u) {
+    u = String(u || '').trim();
+    return /^(https?:\/\/|data:image\/(png|jpe?g|webp|gif);base64,)/i.test(u) ? u : '';
+  }
+  function posterHtml(r) {
+    var p = safePoster(r.poster), t = r.type === 'MOVIE' ? 'MOVIE' : 'BOOK';
+    if (p) return '<img class="bm-poster" data-type="' + t + '" src="' + esc(p) + '" alt="" loading="lazy">';
+    return '<div class="bm-poster ph ' + t + '">' + (t === 'MOVIE' ? '🎬' : '📖') + '</div>';
+  }
+  function readPoster(file, cb) {
+    if (!file || !/^image\//.test(file.type)) return;
+    var fr = new FileReader();
+    fr.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var max = 320, k = Math.min(1, max / Math.max(img.width, img.height));
+        var c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        cb(c.toDataURL('image/jpeg', 0.8));
+      };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  }
+  function posterField(v) {
+    var shown = safePoster(v.poster), isData = shown.indexOf('data:') === 0;
+    return '<label>' + esc(T('poster')) + '</label><div class="bm-poster-row">' + posterHtml(v) +
+      '<div class="pf"><input name="poster" placeholder="' + esc(T('posterUrl')) + '" value="' + esc(isData ? '' : shown) + '">' +
+      '<div class="bm-actions"><label class="bm-btn sec sm" style="cursor:pointer;">' + esc(T('posterPick')) + '<input type="file" name="posterFile" accept="image/*" hidden></label>' +
+      (shown ? '<button type="button" class="bm-btn sec sm" data-act="posterClear">' + esc(T('posterRemove')) + '</button>' : '') + '</div>' +
+      '<div class="bm-poster-hint">' + esc(T('posterHint')) + '</div></div></div>';
+  }
+  function stars(n) { return '★'.repeat(n) + '☆'.repeat(5 - n); }
+
+  function langSelect() {
+    return '<select class="auto" data-role="lang">' +
+      ['ko:한국어', 'en:English', 'ja:日本語'].map(function (o) {
+        var p = o.split(':');
+        return '<option value="' + p[0] + '"' + (lang === p[0] ? ' selected' : '') + '>' + p[1] + '</option>';
+      }).join('') + '</select>';
+  }
+
+  /* ---------- 최상위 렌더 ---------- */
+  function render() {
+    if (!me()) { renderLogin(); return; }
+    var u = me();
+    root.innerHTML =
+      '<div class="bm-bar">' +
+        '<div class="bm-nav">' +
+          '<button class="bm-btn nav' + (view === 'log' ? ' on' : '') + '" data-act="nav" data-view="log">' + esc(T('navLog')) + '</button>' +
+          '<button class="bm-btn nav' + (view === 'rec' ? ' on' : '') + '" data-act="nav" data-view="rec">' + esc(T('navRec')) + '</button>' +
+          (u.role === 'ADMIN' ? '<button class="bm-btn nav' + (view === 'admin' ? ' on' : '') + '" data-act="nav" data-view="admin">' + esc(T('navAdmin')) + '</button>' : '') +
+        '</div>' +
+        '<div class="bm-right">' + langSelect() +
+          '<span class="bm-nick"><b>' + esc(T('nickFmt', { name: u.nickname })) + '</b>' +
+          (u.role === 'ADMIN' ? '<span class="bm-badge ADMIN">' + esc(T('adminBadge')) + '</span>' : '') + '</span>' +
+          '<button class="bm-btn sec sm" data-act="logout">' + esc(T('logout')) + '</button>' +
+          '<button class="bm-btn sec sm" data-act="reset">' + esc(T('resetDemo')) + '</button>' +
+        '</div>' +
+      '</div>' +
+      '<div id="bmBody"></div><div id="bmToast" class="bm-toast"></div>';
+    renderBody();
+  }
+
+  function renderBody() {
+    if (view === 'admin' && !isAdmin()) view = 'log';
+    if (view === 'rec') renderRec();
+    else if (view === 'admin') renderAdmin();
+    else renderLog();
+  }
+
+  /* ---------- 로그인 ---------- */
+  function renderLogin() {
+    var signup = ui.loginMode === 'signup';
+    root.innerHTML =
+      '<div class="bm-login">' +
+        '<div class="bm-lang-row">' + langSelect() + '</div>' +
+        '<h3 style="text-align:center;margin:0 0 12px;font-size:20px;">' + esc(T('appName')) + '</h3>' +
+        '<div class="bm-card">' +
+          '<div class="bm-tabs">' +
+            '<button class="bm-btn' + (!signup ? ' on' : '') + '" data-act="loginTab" type="button">' + esc(T('login')) + '</button>' +
+            '<button class="bm-btn' + (signup ? ' on' : '') + '" data-act="signupTab" type="button">' + esc(T('signup')) + '</button>' +
+          '</div>' +
+          '<form id="authForm" autocomplete="off">' +
+            (signup ? '<label>' + esc(T('nickname')) + '</label><input name="nickname" maxlength="30">' : '') +
+            '<label>' + esc(T('email')) + '</label><input name="email" type="email" placeholder="user@example.com" required>' +
+            '<label>' + esc(T('password')) + '</label><input name="password" type="password" required>' +
+            '<div class="bm-actions"><button class="bm-btn" type="submit" style="flex:1;">' + esc(T(signup ? 'doSignup' : 'doLogin')) + '</button></div>' +
+            '<div class="bm-msg" id="authMsg"></div>' +
+          '</form>' +
+          '<div class="bm-quick">' +
+            '<button class="bm-btn purple sm" data-act="quick" data-who="admin" type="button">' + esc(T('quickAdmin')) + '</button>' +
+            '<button class="bm-btn sec sm" data-act="quick" data-who="user" type="button">' + esc(T('quickUser')) + '</button>' +
+          '</div>' +
+          '<p class="bm-hint">' + esc(T('demoHint')) + '</p>' +
+        '</div>' +
+      '</div><div id="bmToast" class="bm-toast"></div>';
+  }
+
+  function loginAs(user) {
+    setSession(user.id);
+    view = 'log';
+    resetUi();
+    render();
+  }
+
+  function submitAuth(form) {
+    var email = form.elements.email.value.trim();
+    var password = form.elements.password.value;
+    var msg = $('#authMsg');
+    if (ui.loginMode === 'signup') {
+      var nickname = form.elements.nickname.value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !password || !nickname || nickname.length > 30) {
+        msg.textContent = T('errInput'); return;
+      }
+      if (db.users.some(function (u) { return u.email.toLowerCase() === email.toLowerCase(); })) {
+        msg.textContent = T('errDup'); return;
+      }
+      var created = { id: nextId('user'), email: email, password: password, nickname: nickname, role: 'USER', createdAt: nowIso() };
+      db.users.push(created); save();
+      loginAs(created);
+      return;
+    }
+    var found = db.users.find(function (u) { return u.email.toLowerCase() === email.toLowerCase() && u.password === password; });
+    if (!found) { msg.textContent = T('errLogin'); return; }
+    loginAs(found);
+  }
+
+  /* ---------- 내 기록장 ---------- */
+  function myReviews() { return db.reviews.filter(function (r) { return r.memberId === me().id; }); }
+
+  function starsInHtml() {
+    return [1, 2, 3, 4, 5].map(function (n) {
+      return '<button type="button" class="' + (n <= ui.rating ? 'on' : '') + '" data-act="setRating" data-n="' + n + '">★</button>';
+    }).join('');
+  }
+
+  function formHtml() {
+    var v = ui.form, done = v.status === 'DONE', editing = ui.editingId !== null;
+    function opt(val, label, cur) { return '<option value="' + val + '"' + (cur === val ? ' selected' : '') + '>' + esc(label) + '</option>'; }
+    return '<div class="bm-card"><h3>' + esc(T(editing ? 'formEdit' : 'formNew')) + '</h3>' +
+      '<form id="logForm" autocomplete="off">' +
+        '<div class="bm-row">' +
+          '<div><label>' + esc(T('type')) + '</label><select name="type">' + opt('BOOK', T('book'), v.type) + opt('MOVIE', T('movie'), v.type) + '</select></div>' +
+          '<div><label>' + esc(T('status')) + '</label><select name="status">' +
+            opt('WISHLIST', T('stWish'), v.status) + opt('IN_PROGRESS', T('stProg'), v.status) + opt('DONE', T('stDone'), v.status) + '</select></div>' +
+        '</div>' +
+        '<div id="fRating" class="' + (done ? '' : 'hidden') + '"><label>' + esc(T('rating')) + '</label><div class="bm-stars-in" id="starsIn">' + starsInHtml() + '</div></div>' +
+        '<label>' + esc(T('title')) + '</label><input name="title" maxlength="200" value="' + esc(v.title) + '">' +
+        posterField(v) +
+        '<div class="bm-row">' +
+          '<div><label>' + esc(T('creator')) + '</label><input name="creator" maxlength="100" value="' + esc(v.creator) + '"></div>' +
+          '<div id="fConsumed" class="' + (done ? '' : 'hidden') + '"><label>' + esc(T('consumed')) + '</label><input name="consumedDate" type="date" value="' + esc(v.consumedDate) + '"></div>' +
+          '<div id="fPlanned" class="' + (done ? 'hidden' : '') + '"><label>' + esc(T('planned')) + '</label><input name="plannedDate" type="date" value="' + esc(v.plannedDate) + '"></div>' +
+        '</div>' +
+        '<label>' + esc(T('memo')) + '</label><textarea name="memo" maxlength="2000">' + esc(v.memo) + '</textarea>' +
+        '<div class="bm-actions"><button class="bm-btn" type="submit">' + esc(T(editing ? 'save' : 'add')) + '</button>' +
+        '<button class="bm-btn sec" type="button" data-act="cancelForm">' + esc(T('cancel')) + '</button></div>' +
+        '<div class="bm-msg" id="formMsg"></div>' +
+      '</form></div>';
+  }
+
+  function renderLog() {
+    var list = myReviews();
+    var done = list.filter(function (r) { return r.status === 'DONE'; });
+    var avg = done.length ? (done.reduce(function (s, r) { return s + r.rating; }, 0) / done.length).toFixed(1) : '-';
+    var reminders = list.filter(function (r) { return r.status !== 'DONE' && r.plannedDate && r.plannedDate <= today(); })
+      .sort(function (a, b) { return a.plannedDate.localeCompare(b.plannedDate); });
+
+    var rem = reminders.length === 0 ? '' :
+      '<div class="bm-reminder"><div class="rt">' + esc(T('reminderTitle', { n: reminders.length })) + '</div>' +
+      reminders.map(function (r) {
+        return '<div class="ri"><span>' + esc(r.title) + ' <small>(' + esc(ddayInfo(r.plannedDate).text) + ')</small></span>' +
+          '<button class="bm-btn sm" data-act="finish" data-id="' + r.id + '">' + esc(T('btnFinishDo')) + '</button></div>';
+      }).join('') + '</div>';
+
+    function chip(v, label) {
+      return '<button class="bm-chip' + (ui.filter === v ? ' on' : '') + '" data-act="filter" data-v="' + v + '">' + esc(label) + '</button>';
+    }
+
+    $('#bmBody').innerHTML = rem +
+      '<div class="bm-stats">' +
+        '<div class="bm-stat"><div class="n">' + list.filter(function (r) { return r.status === 'WISHLIST'; }).length + '</div><div class="l">' + esc(T('sWish')) + '</div></div>' +
+        '<div class="bm-stat"><div class="n">' + list.filter(function (r) { return r.status === 'IN_PROGRESS'; }).length + '</div><div class="l">' + esc(T('sProg')) + '</div></div>' +
+        '<div class="bm-stat"><div class="n">' + done.length + '</div><div class="l">' + esc(T('sDone')) + '</div></div>' +
+        '<div class="bm-stat"><div class="n">' + avg + '</div><div class="l">' + esc(T('statAvg')) + '</div></div>' +
+      '</div>' +
+      (ui.formOpen ? formHtml() : '<button class="bm-btn block" data-act="openForm">' + esc(T('addRecord')) + '</button>') +
+      '<div class="bm-toolbar">' +
+        '<div class="bm-chips">' + chip('ALL', T('all')) + chip('WISHLIST', T('sWish')) + chip('IN_PROGRESS', T('sProg')) + chip('DONE', T('sDone')) + '</div>' +
+        '<select class="auto" data-role="typeF"><option value="ALL"' + (ui.typeF === 'ALL' ? ' selected' : '') + '>' + esc(T('typeAll')) + '</option>' +
+          '<option value="BOOK"' + (ui.typeF === 'BOOK' ? ' selected' : '') + '>' + esc(T('book')) + '</option>' +
+          '<option value="MOVIE"' + (ui.typeF === 'MOVIE' ? ' selected' : '') + '>' + esc(T('movie')) + '</option></select>' +
+        '<input id="logSearch" class="bm-search" placeholder="' + esc(T('search')) + '" value="' + esc(ui.q) + '">' +
+      '</div>' +
+      '<div id="logList"></div>';
+    renderLogList();
+  }
+
+  function isRecommended(r) {
+    return db.recs.some(function (x) { return x.type === r.type && x.title.trim() === r.title.trim(); });
+  }
+
+  function renderLogList() {
+    var box = $('#logList'); if (!box) return;
+    var all = myReviews();
+    var q = ui.q.trim().toLowerCase();
+    var list = all.filter(function (r) {
+      if (ui.filter !== 'ALL' && r.status !== ui.filter) return false;
+      if (ui.typeF !== 'ALL' && r.type !== ui.typeF) return false;
+      if (!q) return true;
+      return [r.title, r.creator, r.memo].some(function (v) { return (v || '').toLowerCase().indexOf(q) >= 0; });
+    }).sort(function (a, b) {
+      if (RANK[a.status] !== RANK[b.status]) return RANK[a.status] - RANK[b.status];
+      if (a.status !== 'DONE') return (a.plannedDate || '9999').localeCompare(b.plannedDate || '9999');
+      return (b.consumedDate || '').localeCompare(a.consumedDate || '');
+    });
+
+    if (all.length === 0) { box.innerHTML = '<div class="bm-card bm-empty">' + esc(T('emptyAll')) + '</div>'; return; }
+    if (list.length === 0) { box.innerHTML = '<div class="bm-card bm-empty">' + esc(T('emptyFilter')) + '</div>'; return; }
+
+    box.innerHTML = list.map(function (r) {
+      var isDone = r.status === 'DONE', dateText = '';
+      if (isDone && r.consumedDate) dateText = esc(r.consumedDate);
+      else if (!isDone && r.plannedDate) {
+        var info = ddayInfo(r.plannedDate);
+        dateText = esc(T('plannedFmt', { date: r.plannedDate })) + ' (<span class="' + (info.due ? 'bm-due' : '') + '">' + esc(info.text) + '</span>)';
+      }
+      var meta = [r.creator ? esc(r.creator) : '', dateText].filter(Boolean).join(' · ');
+      var recBtn = '';
+      if (isAdmin()) {
+        recBtn = isRecommended(r)
+          ? '<button class="bm-btn purple sm" disabled>' + esc(T('recDone')) + '</button>'
+          : '<button class="bm-btn purple sm" data-act="postRec" data-id="' + r.id + '">' + esc(T('toRec')) + '</button>';
+      }
+      return '<div class="bm-card hasp">' + posterHtml(r) + '<div class="bm-cbody"><div class="bm-head"><div>' +
+        '<span class="bm-badge ' + r.type + '">' + esc(typeLabel(r.type)) + '</span>' +
+        '<span class="bm-badge ' + r.status + '">' + esc(statusLabel(r.status)) + '</span>' +
+        '<span class="bm-title">' + esc(r.title) + '</span><div class="bm-meta">' + meta + '</div></div>' +
+        '<div class="bm-acts">' +
+          (r.status === 'WISHLIST' ? '<button class="bm-btn sm" data-act="start" data-id="' + r.id + '">' + esc(T('btnStart')) + '</button>' : '') +
+          (r.status === 'IN_PROGRESS' ? '<button class="bm-btn sm" data-act="finish" data-id="' + r.id + '">' + esc(T('btnFinish')) + '</button>' : '') +
+          recBtn +
+          '<button class="bm-btn sec sm" data-act="edit" data-id="' + r.id + '">' + esc(T('btnEdit')) + '</button>' +
+          '<button class="bm-btn danger sm" data-act="del" data-id="' + r.id + '">' + esc(T('btnDel')) + '</button>' +
+        '</div></div>' +
+        (isDone ? '<div class="bm-stars">' + stars(r.rating) + '</div>' : '') +
+        (r.memo ? '<div class="bm-memo">' + esc(r.memo) + '</div>' : '') +
+      '</div></div>';
+    }).join('');
+  }
+
+  function openForm() {
+    ui.formOpen = true; ui.editingId = null; ui.form = freshForm(); ui.rating = 5;
+    renderBody();
+    var t = $('#logForm input[name=title]'); if (t) t.focus();
+  }
+  function closeForm() {
+    ui.formOpen = false; ui.editingId = null; ui.form = freshForm(); ui.rating = 5;
+    renderBody();
+  }
+  function startEdit(id) {
+    var r = db.reviews.find(function (x) { return x.id === id && x.memberId === me().id; });
+    if (!r) return;
+    ui.formOpen = true; ui.editingId = id; ui.rating = r.rating || 5;
+    ui.form = { type: r.type, status: r.status, title: r.title, creator: r.creator || '', consumedDate: r.consumedDate || '', plannedDate: r.plannedDate || '', memo: r.memo || '', poster: r.poster || '' };
+    renderBody();
+    root.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function finishReview(id) {
+    startEdit(id);
+    if (ui.editingId === null) return;
+    ui.form.status = 'DONE';
+    if (!ui.form.consumedDate) ui.form.consumedDate = today();
+    renderBody();
+  }
+  function syncLogForm() {
+    var done = ui.form.status === 'DONE';
+    $('#fRating').classList.toggle('hidden', !done);
+    $('#fConsumed').classList.toggle('hidden', !done);
+    $('#fPlanned').classList.toggle('hidden', done);
+    if (done && !ui.form.consumedDate) {
+      ui.form.consumedDate = today();
+      $('#logForm input[name=consumedDate]').value = ui.form.consumedDate;
+    }
+  }
+  function submitLogForm() {
+    var v = ui.form, msg = $('#formMsg');
+    var title = v.title.trim();
+    if (!title) { msg.textContent = T('errTitle'); return; }
+    var done = v.status === 'DONE';
+    if (done && ui.rating < 1) { msg.textContent = T('errRating'); return; }
+    var data = {
+      type: v.type, title: title, creator: v.creator.trim() || null, poster: safePoster(v.poster) || null,
+      rating: done ? ui.rating : 0, memo: v.memo.trim() || null,
+      consumedDate: done ? (v.consumedDate || today()) : null,
+      status: v.status, plannedDate: done ? null : (v.plannedDate || null)
+    };
+    if (ui.editingId !== null) {
+      var r = db.reviews.find(function (x) { return x.id === ui.editingId && x.memberId === me().id; });
+      if (r) Object.assign(r, data);
+    } else {
+      data.id = nextId('review'); data.memberId = me().id; data.createdAt = nowIso();
+      db.reviews.push(data);
+    }
+    save(); closeForm();
+  }
+
+  /* ---------- 추천 ---------- */
+  function recStats(rec) {
+    var rs = db.ratings.filter(function (x) { return x.recId === rec.id; });
+    var avg = rs.length ? Math.round(rs.reduce(function (s, x) { return s + x.score; }, 0) / rs.length * 10) / 10 : 0;
+    var mine = rs.find(function (x) { return x.memberId === me().id; });
+    return { avg: avg, n: rs.length, mine: mine ? mine.score : 0, cc: db.comments.filter(function (c) { return c.recId === rec.id; }).length };
+  }
+
+  function recFormHtml() {
+    var v = ui.recForm, editing = ui.recEditingId !== null;
+    function opt(val, label) { return '<option value="' + val + '"' + (v.type === val ? ' selected' : '') + '>' + esc(label) + '</option>'; }
+    return '<div class="bm-card"><h3>' + esc(T(editing ? 'recFormEdit' : 'recFormNew')) + '</h3>' +
+      '<form id="recForm" autocomplete="off">' +
+        '<div class="bm-row"><div><label>' + esc(T('type')) + '</label><select name="type">' + opt('BOOK', T('book')) + opt('MOVIE', T('movie')) + '</select></div>' +
+        '<div><label>' + esc(T('creator')) + '</label><input name="creator" maxlength="100" value="' + esc(v.creator) + '"></div></div>' +
+        '<label>' + esc(T('title')) + '</label><input name="title" maxlength="200" value="' + esc(v.title) + '">' +
+        posterField(v) +
+        '<label>' + esc(T('recDesc')) + '</label><textarea name="description" maxlength="1000">' + esc(v.description) + '</textarea>' +
+        '<div class="bm-actions"><button class="bm-btn" type="submit">' + esc(T(editing ? 'save' : 'add')) + '</button>' +
+        '<button class="bm-btn sec" type="button" data-act="cancelRecForm">' + esc(T('cancel')) + '</button></div>' +
+        '<div class="bm-msg" id="recMsg"></div>' +
+      '</form></div>';
+  }
+
+  function renderRec() {
+    $('#bmBody').innerHTML =
+      '<p class="bm-sub">' + esc(T('recSub')) + '</p>' +
+      (isAdmin() ? (ui.recFormOpen ? recFormHtml() : '<button class="bm-btn purple block" data-act="openRecForm">' + esc(T('recAdd')) + '</button>') : '') +
+      '<div class="bm-toolbar"><select class="auto" data-role="recType">' +
+        '<option value="ALL"' + (ui.recType === 'ALL' ? ' selected' : '') + '>' + esc(T('typeAll')) + '</option>' +
+        '<option value="BOOK"' + (ui.recType === 'BOOK' ? ' selected' : '') + '>' + esc(T('book')) + '</option>' +
+        '<option value="MOVIE"' + (ui.recType === 'MOVIE' ? ' selected' : '') + '>' + esc(T('movie')) + '</option></select></div>' +
+      '<div id="recList"></div>';
+    renderRecList();
+  }
+
+  function commentsHtml(rec) {
+    var list = db.comments.filter(function (c) { return c.recId === rec.id; })
+      .sort(function (a, b) { return a.createdAt.localeCompare(b.createdAt) || a.id - b.id; });
+    var items = list.length === 0 ? '<div class="bm-cempty">' + esc(T('noComments')) + '</div>' :
+      list.map(function (c) {
+        var u = userById(c.memberId), mine = c.memberId === me().id;
+        return '<div class="bm-comment"><div class="bm-chead"><span><b>' + esc(u ? u.nickname : '?') + '</b>' +
+          (mine ? '<span class="bm-me">' + esc(T('mine')) + '</span>' : '') + ' · ' + esc(fmtDate(c.createdAt)) + '</span>' +
+          ((mine || isAdmin()) ? '<button class="bm-btn danger sm" data-act="delComment" data-id="' + c.id + '">' + esc(T('btnDel')) + '</button>' : '') +
+          '</div><div class="bm-cbody">' + esc(c.content) + '</div></div>';
+      }).join('');
+    return '<div class="bm-comments">' + items +
+      '<div class="bm-cform"><input class="bm-cinput" data-id="' + rec.id + '" maxlength="500" placeholder="' + esc(T('commentPh')) + '" value="' + esc(ui.drafts[rec.id] || '') + '">' +
+      '<button class="bm-btn sm" data-act="addComment" data-id="' + rec.id + '">' + esc(T('post')) + '</button></div></div>';
+  }
+
+  function renderRecList() {
+    var box = $('#recList'); if (!box) return;
+    var all = db.recs.slice().sort(function (a, b) { return b.createdAt.localeCompare(a.createdAt) || b.id - a.id; });
+    var list = all.filter(function (r) { return ui.recType === 'ALL' || r.type === ui.recType; });
+    if (all.length === 0) { box.innerHTML = '<div class="bm-card bm-empty">' + esc(T(isAdmin() ? 'recEmptyAdmin' : 'recEmpty')) + '</div>'; return; }
+    if (list.length === 0) { box.innerHTML = '<div class="bm-card bm-empty">' + esc(T('emptyFilter')) + '</div>'; return; }
+
+    box.innerHTML = list.map(function (r) {
+      var s = recStats(r);
+      var avgText = s.n === 0 ? esc(T('noRating')) : '<b>★ ' + s.avg.toFixed(1) + '</b> · ' + s.n;
+      var myStars = [1, 2, 3, 4, 5].map(function (n) {
+        return '<button type="button" class="' + (n <= s.mine ? 'on' : '') + '" data-act="rate" data-id="' + r.id + '" data-n="' + n + '">★</button>';
+      }).join('');
+      return '<div class="bm-card hasp">' + posterHtml(r) + '<div class="bm-cbody"><div>' +
+        '<span class="bm-badge ' + r.type + '">' + esc(typeLabel(r.type)) + '</span><span class="bm-title">' + esc(r.title) + '</span>' +
+        (r.creator ? '<div class="bm-meta">' + esc(r.creator) + '</div>' : '') + '</div>' +
+        (r.description ? '<div class="bm-desc">' + esc(r.description) + '</div>' : '') +
+        '<div class="bm-rating-row"><span class="bm-avg">' + avgText + '</span><span class="bm-my">' + esc(T('myRating')) + ' ' + myStars + '</span></div>' +
+        '<div class="bm-actions" style="margin-top:10px;">' +
+          '<button class="bm-btn sm" data-act="wish" data-id="' + r.id + '">' + esc(T('wish')) + '</button>' +
+          '<button class="bm-btn sec sm" data-act="toggleComments" data-id="' + r.id + '">' + esc(T('comments', { n: s.cc })) + '</button>' +
+          (isAdmin() ? '<button class="bm-btn sec sm" data-act="editRec" data-id="' + r.id + '">' + esc(T('btnEdit')) + '</button>' +
+                       '<button class="bm-btn danger sm" data-act="delRec" data-id="' + r.id + '">' + esc(T('btnDel')) + '</button>' : '') +
+        '</div>' +
+        (ui.openComments[r.id] ? commentsHtml(r) : '') + '</div></div>';
+    }).join('');
+  }
+
+  function submitRecForm() {
+    var v = ui.recForm, msg = $('#recMsg');
+    var title = v.title.trim();
+    if (!title) { msg.textContent = T('errTitle'); return; }
+    var data = { type: v.type, title: title, creator: v.creator.trim() || null, poster: safePoster(v.poster) || null, description: v.description.trim() || null };
+    if (ui.recEditingId !== null) {
+      var r = db.recs.find(function (x) { return x.id === ui.recEditingId; });
+      if (r) Object.assign(r, data);
+    } else {
+      data.id = nextId('rec'); data.createdAt = nowIso();
+      db.recs.push(data);
+    }
+    save();
+    ui.recFormOpen = false; ui.recEditingId = null; ui.recForm = { type: 'BOOK', title: '', creator: '', poster: '', description: '' };
+    renderBody();
+  }
+
+  function addComment(recId) {
+    var content = (ui.drafts[recId] || '').trim();
+    if (!content) return;
+    db.comments.push({ id: nextId('comment'), recId: recId, memberId: me().id, content: content.slice(0, 500), createdAt: nowIso() });
+    ui.drafts[recId] = '';
+    save(); renderRecList();
+  }
+
+  /* ---------- 관리자 ---------- */
+  function renderAdmin() {
+    var done = db.reviews.filter(function (r) { return r.status === 'DONE'; });
+    var avg = done.length ? (done.reduce(function (s, r) { return s + r.rating; }, 0) / done.length).toFixed(1) : '-';
+
+    var members = db.users.slice().sort(function (a, b) { return a.id - b.id; }).map(function (m) {
+      var cnt = db.reviews.filter(function (r) { return r.memberId === m.id; }).length;
+      return '<tr><td>' + esc(m.nickname) + (m.role === 'ADMIN' ? '<span class="bm-badge ADMIN">' + esc(T('adminBadge')) + '</span>' : '') + '</td>' +
+        '<td>' + esc(m.email) + '</td><td>' + cnt + '</td><td>' + esc(String(m.createdAt || '').slice(0, 10)) + '</td>' +
+        '<td><button class="bm-btn sm" data-act="viewMember" data-id="' + m.id + '">' + esc(T('viewRecords')) + '</button></td></tr>';
+    }).join('');
+
+    var memberOpts = '<option value="ALL">' + esc(T('allMembers')) + '</option>' + db.users.map(function (m) {
+      return '<option value="' + m.id + '"' + (String(ui.adminMember) === String(m.id) ? ' selected' : '') + '>' + esc(m.nickname) + ' (' + esc(m.email) + ')</option>';
+    }).join('');
+    function sopt(v, label) { return '<option value="' + v + '"' + (ui.adminStatus === v ? ' selected' : '') + '>' + esc(label) + '</option>'; }
+
+    $('#bmBody').innerHTML =
+      '<div class="bm-stats three">' +
+        '<div class="bm-stat"><div class="n">' + db.users.length + '</div><div class="l">' + esc(T('adminMembers')) + '</div></div>' +
+        '<div class="bm-stat"><div class="n">' + db.reviews.length + '</div><div class="l">' + esc(T('adminRecords')) + '</div></div>' +
+        '<div class="bm-stat"><div class="n">' + avg + '</div><div class="l">' + esc(T('statAvg')) + '</div></div>' +
+      '</div>' +
+      '<div class="bm-toolbar"><div class="bm-chips">' +
+        '<button class="bm-chip' + (ui.adminTab === 'members' ? ' on' : '') + '" data-act="adminTab" data-v="members">' + esc(T('tabMembers')) + '</button>' +
+        '<button class="bm-chip' + (ui.adminTab === 'records' ? ' on' : '') + '" data-act="adminTab" data-v="records">' + esc(T('tabRecords')) + '</button></div></div>' +
+      (ui.adminTab === 'members'
+        ? '<div class="bm-card" style="overflow-x:auto;"><table class="bm-tbl"><thead><tr><th>' + esc(T('colNick')) + '</th><th>' + esc(T('colEmail')) + '</th><th>' + esc(T('colCount')) + '</th><th>' + esc(T('colJoined')) + '</th><th></th></tr></thead><tbody>' + members + '</tbody></table></div>'
+        : '<div class="bm-toolbar"><select class="auto" data-role="adminMember">' + memberOpts + '</select>' +
+          '<select class="auto" data-role="adminStatus">' + sopt('ALL', T('all')) + sopt('WISHLIST', T('sWish')) + sopt('IN_PROGRESS', T('sProg')) + sopt('DONE', T('sDone')) + '</select>' +
+          '<input id="adminSearch" class="bm-search" placeholder="' + esc(T('adminSearch')) + '" value="' + esc(ui.adminQ) + '"></div><div id="adminList"></div>');
+    if (ui.adminTab === 'records') renderAdminList();
+  }
+
+  function renderAdminList() {
+    var box = $('#adminList'); if (!box) return;
+    var q = ui.adminQ.trim().toLowerCase();
+    var list = db.reviews.filter(function (r) {
+      if (ui.adminMember !== 'ALL' && String(r.memberId) !== String(ui.adminMember)) return false;
+      if (ui.adminStatus !== 'ALL' && r.status !== ui.adminStatus) return false;
+      if (!q) return true;
+      var u = userById(r.memberId) || {};
+      return [r.title, r.creator, r.memo, u.nickname, u.email].some(function (v) { return (v || '').toLowerCase().indexOf(q) >= 0; });
+    }).sort(function (a, b) { return b.createdAt.localeCompare(a.createdAt) || b.id - a.id; });
+
+    if (list.length === 0) { box.innerHTML = '<div class="bm-card bm-empty">' + esc(T('emptyFilter')) + '</div>'; return; }
+    box.innerHTML = list.map(function (r) {
+      var u = userById(r.memberId) || { nickname: '?', email: '' };
+      var isDone = r.status === 'DONE', dateText = '';
+      if (isDone && r.consumedDate) dateText = esc(r.consumedDate);
+      else if (!isDone && r.plannedDate) dateText = esc(T('plannedFmt', { date: r.plannedDate }));
+      var meta = [r.creator ? esc(r.creator) : '', dateText].filter(Boolean).join(' · ');
+      return '<div class="bm-card hasp">' + posterHtml(r) + '<div class="bm-cbody"><div>' +
+        '<span class="bm-badge ' + r.type + '">' + esc(typeLabel(r.type)) + '</span><span class="bm-badge ' + r.status + '">' + esc(statusLabel(r.status)) + '</span>' +
+        '<span class="bm-title">' + esc(r.title) + '</span><div class="bm-meta">' + meta + '</div>' +
+        '<div class="bm-who">👤 ' + esc(u.nickname) + ' (' + esc(u.email) + ')</div></div>' +
+        (isDone ? '<div class="bm-stars">' + stars(r.rating) + '</div>' : '') +
+        (r.memo ? '<div class="bm-memo">' + esc(r.memo) + '</div>' : '') + '</div></div>';
+    }).join('');
+  }
+
+  /* ---------- 이벤트 (한 곳에서 처리) ---------- */
+  root.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-act]');
+    if (!el || !root.contains(el)) return;
+    var act = el.getAttribute('data-act');
+    var id = Number(el.getAttribute('data-id'));
+    var n = Number(el.getAttribute('data-n'));
+    var v = el.getAttribute('data-v');
+
+    switch (act) {
+      case 'loginTab': ui.loginMode = 'login'; renderLogin(); break;
+      case 'signupTab': ui.loginMode = 'signup'; renderLogin(); break;
+      case 'quick': {
+        var target = db.users.find(function (u) { return u.email === (el.getAttribute('data-who') === 'admin' ? 'admin@example.com' : 'user1@example.com'); });
+        if (target) loginAs(target);
+        break;
+      }
+      case 'logout': setSession(null); view = 'log'; resetUi(); render(); break;
+      case 'reset':
+        if (confirm(T('resetConfirm'))) {
+          try { localStorage.removeItem(KEY); } catch (err) { /* 무시 */ }
+          db = seed(); setSession(null); view = 'log'; resetUi(); render();
+        }
+        break;
+      case 'nav': view = el.getAttribute('data-view'); render(); break;
+
+      case 'openForm': openForm(); break;
+      case 'cancelForm': closeForm(); break;
+      case 'setRating': ui.rating = n; $('#starsIn').innerHTML = starsInHtml(); break;
+      case 'filter': ui.filter = v; renderBody(); break;
+      case 'edit': startEdit(id); break;
+      case 'finish': finishReview(id); break;
+      case 'start': {
+        var rv = db.reviews.find(function (x) { return x.id === id && x.memberId === me().id; });
+        if (rv) { rv.status = 'IN_PROGRESS'; rv.rating = 0; rv.consumedDate = null; save(); renderBody(); }
+        break;
+      }
+      case 'del':
+        if (confirm(T('confirmDel'))) {
+          db.reviews = db.reviews.filter(function (x) { return !(x.id === id && x.memberId === me().id); });
+          if (ui.editingId === id) { ui.formOpen = false; ui.editingId = null; ui.form = freshForm(); }
+          save(); renderBody();
+        }
+        break;
+      case 'postRec': {
+        var src = db.reviews.find(function (x) { return x.id === id; });
+        if (!src) break;
+        var reason = window.prompt(T('recReason'), '');
+        if (reason === null) break;
+        db.recs.push({ id: nextId('rec'), type: src.type, title: src.title, creator: src.creator, poster: src.poster || null, description: reason.trim() ? reason.trim().slice(0, 1000) : null, createdAt: nowIso() });
+        save(); renderLogList(); toast(T('recPosted'));
+        break;
+      }
+
+      case 'openRecForm':
+        ui.recFormOpen = true; ui.recEditingId = null; ui.recForm = { type: 'BOOK', title: '', creator: '', poster: '', description: '' };
+        renderBody(); var rt = $('#recForm input[name=title]'); if (rt) rt.focus();
+        break;
+      case 'cancelRecForm':
+        ui.recFormOpen = false; ui.recEditingId = null; ui.recForm = { type: 'BOOK', title: '', creator: '', poster: '', description: '' };
+        renderBody(); break;
+      case 'editRec': {
+        var rec = db.recs.find(function (x) { return x.id === id; });
+        if (!rec) break;
+        ui.recFormOpen = true; ui.recEditingId = id;
+        ui.recForm = { type: rec.type, title: rec.title, creator: rec.creator || '', poster: rec.poster || '', description: rec.description || '' };
+        renderBody(); root.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        break;
+      }
+      case 'delRec':
+        if (isAdmin() && confirm(T('confirmDelRec'))) {
+          db.recs = db.recs.filter(function (x) { return x.id !== id; });
+          db.ratings = db.ratings.filter(function (x) { return x.recId !== id; });
+          db.comments = db.comments.filter(function (x) { return x.recId !== id; });
+          delete ui.openComments[id];
+          save(); renderBody();
+        }
+        break;
+      case 'wish': {
+        var wr = db.recs.find(function (x) { return x.id === id; });
+        if (!wr) break;
+        var dup = myReviews().some(function (x) { return x.type === wr.type && x.title.trim() === wr.title.trim(); });
+        if (dup) { toast(T('already')); break; }
+        db.reviews.push({ id: nextId('review'), memberId: me().id, type: wr.type, title: wr.title, creator: wr.creator, poster: wr.poster || null, rating: 0, memo: null, consumedDate: null, status: 'WISHLIST', plannedDate: null, createdAt: nowIso() });
+        save(); toast(T('wished'));
+        break;
+      }
+      case 'rate': {
+        var ex = db.ratings.find(function (x) { return x.recId === id && x.memberId === me().id; });
+        if (ex) ex.score = n; else db.ratings.push({ id: nextId('rating'), recId: id, memberId: me().id, score: n });
+        save(); renderRecList();
+        break;
+      }
+      case 'toggleComments': ui.openComments[id] = !ui.openComments[id]; renderRecList(); break;
+      case 'addComment': addComment(id); break;
+      case 'delComment': {
+        var cm = db.comments.find(function (x) { return x.id === id; });
+        if (cm && (isAdmin() || cm.memberId === me().id) && confirm(T('confirmDelComment'))) {
+          db.comments = db.comments.filter(function (x) { return x.id !== id; });
+          save(); renderRecList();
+        }
+        break;
+      }
+
+      case 'adminTab': ui.adminTab = v; renderBody(); break;
+      case 'viewMember': ui.adminMember = String(id); ui.adminTab = 'records'; renderBody(); break;
+      default: break;
+    }
+  });
+
+  root.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var id = e.target.id;
+    if (id === 'authForm') submitAuth(e.target);
+    else if (id === 'logForm') submitLogForm();
+    else if (id === 'recForm') submitRecForm();
+  });
+
+  root.addEventListener('input', function (e) {
+    var el = e.target;
+    if (el.form && el.form.id === 'logForm') {
+      ui.form[el.name] = el.value;
+      if (el.name === 'status') syncLogForm();
+      if (el.name === 'type') renderBody();
+    } else if (el.form && el.form.id === 'recForm') {
+      ui.recForm[el.name] = el.value;
+      if (el.name === 'type') renderBody();
+    } else if (el.id === 'logSearch') {
+      ui.q = el.value; renderLogList();
+    } else if (el.id === 'adminSearch') {
+      ui.adminQ = el.value; renderAdminList();
+    } else if (el.classList && el.classList.contains('bm-cinput')) {
+      ui.drafts[el.getAttribute('data-id')] = el.value;
+    }
+  });
+
+  window.addEventListener('bm-lang', function (e) {
+    if (DICT[e.detail] && e.detail !== lang) { lang = e.detail; render(); }
+  });
+
+  root.addEventListener('error', function (e) {
+    var t = e.target;
+    if (t && t.tagName === 'IMG' && t.classList.contains('bm-poster')) {
+      var d = document.createElement('div'), ty = t.getAttribute('data-type');
+      d.className = 'bm-poster ph ' + ty; d.textContent = ty === 'MOVIE' ? '🎬' : '📖'; t.replaceWith(d);
+    }
+  }, true);
+
+  root.addEventListener('change', function (e) {
+    var el = e.target, role = el.getAttribute && el.getAttribute('data-role');
+    if (el.form && (el.form.id === 'logForm' || el.form.id === 'recForm')) {
+      var st = el.form.id === 'logForm' ? ui.form : ui.recForm;
+      if (el.name === 'posterFile') {
+        readPoster(el.files[0], function (data) { st.poster = data; renderBody(); });
+        return;
+      }
+      if (el.name === 'poster') { st.poster = el.value; renderBody(); return; }
+    }
+    if (!role) return;
+    if (role === 'lang') {
+      lang = el.value;
+      try { localStorage.setItem(LANG_KEY, lang); } catch (err) { /* 무시 */ }
+      window.dispatchEvent(new CustomEvent('bm-lang', { detail: lang }));
+      render();
+    } else if (role === 'typeF') { ui.typeF = el.value; renderLogList(); }
+    else if (role === 'recType') { ui.recType = el.value; renderRecList(); }
+    else if (role === 'adminMember') { ui.adminMember = el.value; renderAdminList(); }
+    else if (role === 'adminStatus') { ui.adminStatus = el.value; renderAdminList(); }
+  });
+
+  root.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('bm-cinput') && !e.isComposing) {
+      e.preventDefault();
+      addComment(Number(e.target.getAttribute('data-id')));
+    }
+  });
+
+  render();
+})();
+</script>
+<script id="videoConfig">
+// ▼ 제출용 영상 설정: 영역마다 file 또는 url 중 하나만 채우세요.
+var VIDEO_CONFIG = {
+  admin: { file: "", url: "" },   // 예: file: "admin.mp4"  /  url: "https://www.youtube.com/watch?v=XXXXXXXXXXX"
+  user:  { file: "", url: "" }    // 예: file: "user.mp4"
+};
+(function () {
+  function setup(card, cfg) {
+    var frame = card.querySelector('.vid-frame');
+    function clear() { var o = frame.querySelectorAll('video,iframe,.vid-empty'); for (var i = 0; i < o.length; i++) o[i].remove(); }
+    function showVideo(src) { clear(); var v = document.createElement('video'); v.src = src; v.controls = true; v.playsInline = true; frame.appendChild(v); }
+    function showEmbed(src) {
+      clear(); var f = document.createElement('iframe'); f.src = src; f.allowFullscreen = true; f.title = '시연 영상';
+      f.allow = 'autoplay; clipboard-write; encrypted-media; picture-in-picture; fullscreen'; frame.appendChild(f);
+    }
+    function load(u) {
+      u = (u || '').trim(); if (!u) return;
+      var m = u.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      if (m) return showEmbed('https://www.youtube.com/embed/' + m[1]);
+      m = u.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+      if (m) return showEmbed('https://player.vimeo.com/video/' + m[1]);
+      showVideo(u);
+    }
+    var url = card.querySelector('.vidUrl');
+    card.querySelector('.vidFile').addEventListener('change', function (e) { var f = e.target.files[0]; if (f) showVideo(URL.createObjectURL(f)); });
+    card.querySelector('.vidGo').addEventListener('click', function () { load(url.value); });
+    url.addEventListener('keydown', function (e) { if (e.key === 'Enter') load(url.value); });
+    cfg = cfg || {};
+    if (cfg.file) showVideo(cfg.file); else if (cfg.url) load(cfg.url);
+  }
+  var cards = document.querySelectorAll('#video .vid-card');
+  for (var i = 0; i < cards.length; i++) setup(cards[i], VIDEO_CONFIG[cards[i].getAttribute('data-vid')]);
+})();
+</script>
+<script id="pageI18n">
+(function () {
+  var PAGE = {"ko": {"brand": "📚🎬 독서·영화 기록 서비스", "nIntro": "소개", "nFeat": "기능", "nVideo": "시연 영상", "nDemo": "체험 데모", "nStruct": "구조", "nRun": "실행 방법", "heroH": "독서·영화 기록 서비스", "heroP": "책과 영화를 기록하고, 별점과 메모를 남기고, 관리자가 고른 추천 작품에 다른 사용자들이 별점과 댓글을 다는 개인 프로젝트입니다.", "heroMeta": "작성일 2026-12-08 <!-- 제출자 이름: 여기에 추가 -->", "featH": "주요 기능", "featLead": "백엔드(REST API)와 화면(정적 HTML)을 한 프로젝트에서 직접 구현했습니다.", "f1h": "🔐 회원가입 · 로그인", "f1p": "비밀번호는 BCrypt로 암호화하여 저장하고, 세션 기반으로 로그인 상태를 유지합니다.", "f2h": "📝 기록 관리 (CRUD)", "f2p": "책과 영화를 등록, 조회, 수정, 삭제합니다. 본인의 기록만 접근할 수 있도록 서버에서 검사합니다.", "f3h": "📌 상태 관리와 예정일 알림", "f3p": "찜 → 진행 중 → 완료 상태를 관리하고, 예정일이 된 기록을 화면 상단에 알립니다. 서버 스케줄러가 매일 오전 9시에 대상을 조회합니다.", "f4h": "🛡 관리자 / 유저 권한 분리", "f4p": "회원을 <code>USER</code>, <code>ADMIN</code>으로 나누고 주소별 접근 권한을 서버(Spring Security)에서 강제합니다.", "f5h": "✨ 추천 작품 · 별점 · 댓글", "f5p": "관리자가 추천 작품을 등록하면 모든 로그인 사용자가 별점(1~5)과 댓글을 남기고 내 찜 목록에 담을 수 있습니다. 댓글은 작성자 본인과 관리자만 삭제합니다.", "f6h": "🗂 관리자 페이지", "f6p": "전체 회원과 전체 기록을 조회하고, 회원별·상태별 필터와 검색을 제공합니다. 비밀번호는 응답에 포함하지 않습니다.", "f7h": "🌏 다국어 · 달력", "f7p": "한국어, English, 日本語를 선택하면 화면 문구와 달력이 함께 바뀌고, 선택한 언어는 브라우저에 저장됩니다.", "f8h": "✅ 입력 검증", "f8p": "제목 필수, 별점 범위, 글자 수 제한 등을 서버(Bean Validation)에서 검증하고 잘못된 요청은 400 응답으로 거부합니다.", "vidLead": "관리자 영역과 유저 영역을 나누어, 각각 실제 서비스를 사용하는 모습을 담았습니다.", "vaH": "🛡️ 관리자 영역", "vaSub": "관리자(ADMIN) 계정으로 로그인한 화면", "vaEmpty": "🛡️ 관리자 영역 자리", "vaL1": "전체 회원 · 전체 기록 조회 (관리 페이지)", "vaL2": "추천 작품 등록 · 수정 · 삭제", "vaL3": "회원 기록 필터/검색", "vuH": "👤 유저 영역", "vuSub": "일반 유저(USER) 계정으로 로그인한 화면", "vuEmpty": "👤 유저 영역 자리", "vuL1": "회원가입 · 로그인", "vuL2": "내 기록장: 볼 예정/보는 중/완료, 별점, 예정일 알림", "vuL3": "추천 목록 보기 · 평점 · 댓글 · 위시 담기", "vEmptyHint": "파일을 고르거나 링크를 붙여넣으세요.", "vSel": "📁 파일 선택", "vGo": "불러오기", "vNote": "ⓘ 버튼으로 고른 영상은 <b>미리보기용</b>이라 새로고침하면 사라집니다. 제출용으로 고정하려면 파일 아래쪽 <code>&lt;script id=\"videoConfig\"&gt;</code>의 <code>admin</code>, <code>user</code> 항목에 각각 <code>file</code>(예: <code>admin.mp4</code>, <code>user.mp4</code> — HTML과 같은 폴더에 두기) 또는 <code>url</code>(유튜브 링크)을 적으세요.", "demoLead": "서버 없이 이 파일만으로 체험할 수 있는 버전입니다. 위 기능을 직접 눌러볼 수 있습니다.", "demoNote": "ⓘ 이 데모는 <b>브라우저 저장소(localStorage)</b>에서 동작하는 체험판입니다. 실제 서비스는 Spring Boot 서버와 DB로 동작하며, 이 데모의 계정과 데이터는 이 브라우저 안에만 저장됩니다. 로그인 화면의 <b>관리자로 체험</b>, <b>일반 유저로 체험</b> 버튼으로 바로 들어가 볼 수 있습니다.", "ermH": "데이터 모델 (ERD)", "eReview": "REVIEW (내 기록)", "eDesc": "description (추천 이유)", "eContent": "content (500자)", "r1": "MEMBER 1 : N REVIEW — 한 회원이 여러 기록을 가집니다.", "r2": "RECOMMENDATION 1 : N RECOMMENDATION_RATING — 작품 하나에 여러 사람의 별점이 달리고, 회원당 하나만 남길 수 있습니다.", "r3": "RECOMMENDATION 1 : N RECOMMENDATION_COMMENT — 작품 하나에 여러 댓글이 달립니다.", "r4": "MEMBER 1 : N RECOMMENDATION_RATING, RECOMMENDATION_COMMENT — 별점과 댓글은 작성자(회원)와 연결됩니다.", "apiH": "API 목록", "thM": "메서드", "thU": "주소", "thP": "권한", "thD": "설명", "pPub": "공개", "pLogin": "로그인", "pOwn": "본인", "a1": "회원가입", "a2": "로그인 (세션 발급)", "a3": "내 정보 (닉네임, 권한)", "a4": "내 기록 목록 / 등록", "a5": "예정일이 된 미완료 기록", "a6": "내 기록 조회 / 수정 / 삭제 (남의 기록은 403)", "a7": "추천 목록 (평균 별점, 내 별점, 댓글 수 포함)", "a8": "추천 작품을 내 찜 목록에 담기", "a9": "내 별점 남기기 / 바꾸기", "a10": "댓글 목록 / 등록", "a11": "댓글 삭제", "a12": "추천 작품 등록", "a13": "추천 작품 수정 / 삭제 (별점·댓글 함께 삭제)", "a14": "전체 회원과 회원별 기록 수", "a15": "모든 회원의 기록 (작성자 포함)", "pcH": "프로젝트 구성", "dpH": "설계 포인트", "d1h": "계층 분리", "d1p": "Controller(요청 접수) → Service(업무 처리) → Repository(DB 접근)로 나누고, 요청/응답은 Entity를 그대로 노출하지 않고 전용 객체(record)로 주고받습니다.", "d2h": "보안", "d2l1": "비밀번호 BCrypt 암호화", "d2l2": "주소별 권한(<code>hasRole(\"ADMIN\")</code>)", "d2l3": "본인 기록만 접근하도록 서비스에서 소유자 검사", "d2l4": "화면에서 사용자 입력은 HTML 이스케이프하여 출력", "d3h": "데이터 무결성", "d3p": "별점은 (작품, 회원) 쌍에 unique 제약을 두어 중복 투표를 막고, 추천 작품 삭제 시 딸린 별점과 댓글을 먼저 정리합니다.", "runLead": "실제 서비스(서버 포함)를 로컬에서 실행하는 방법입니다.", "u1": "준비물: JDK 21", "u2": "실행: 프로젝트 폴더에서 <code>./gradlew bootRun</code> (또는 IntelliJ에서 <code>BookmovieApplication</code> 실행)", "u3": "접속: <code>http://localhost:8081</code>", "u4": "DB: H2 파일 DB (<code>./data/bookmovie</code>)를 사용하며 별도 설치가 필요 없습니다.", "u5": "관리자 계정: 서버가 켜질 때 <code>admin@example.com</code>이 자동 생성됩니다. 비밀번호는 환경변수 <code>ADMIN_PASSWORD</code>로 바꿀 수 있습니다. (개발 기본값은 학습용)", "archH": "서비스 구조도", "azClient": "🌐 화면 (브라우저)", "anPages": "정적 HTML / JS", "anPagesD": "index · login · recommend · admin.html<br>다국어(i18n), fetch API", "anSession": "🍪 세션 쿠키", "anSessionD": "로그인 상태 유지<br>401이면 로그인 화면으로", "alink1": "REST API (JSON) · 쿠키", "azServer": "⚙️ 서버 (Spring Boot 4 · Java 21 · 포트 8081)", "anSec": "🛡 Spring Security", "anSecD": "로그인(BCrypt)<br>주소별 권한 USER / ADMIN", "anCtrl": "Controller", "anCtrlD": "요청 접수 · 입력 검증(@Valid)<br>JSON ↔ 요청/응답 record", "anSvc": "Service", "anSvcD": "업무 규칙 · 본인 기록만 접근<br>트랜잭션 · 별점 평균 계산", "anRepo": "Repository", "anRepoD": "Spring Data JPA<br>조회 · 저장 · 삭제", "anSched": "⏰ 스케줄러", "anSchedD": "매일 오전 9시<br>예정일이 된 기록 조회", "anInit": "🔑 AdminInitializer", "anInitD": "서버 시작 시 관리자 계정<br>자동 생성 / 승격", "alink2": "JPA / Hibernate", "azData": "💾 데이터", "anDb": "H2 파일 DB", "anDbD": "./data/bookmovie<br>MEMBER · REVIEW · RECOMMENDATION<br>RECOMMENDATION_RATING · RECOMMENDATION_COMMENT", "archMods": "기능별 패키지", "mMember": "회원 · 로그인 · 권한", "mReview": "내 기록 · 상태 · 예정일 알림 · 포스터", "mRec": "추천 · 별점 · 댓글 · 찜 담기", "mAdmin": "전체 회원 · 전체 기록 조회"}, "en": {"brand": "📚🎬 Book & Movie Log", "nIntro": "About", "nFeat": "Features", "nVideo": "Demo Video", "nDemo": "Live Demo", "nStruct": "Structure", "nRun": "How to Run", "heroH": "Book & Movie Log Service", "heroP": "A personal project for logging books and movies with star ratings and notes, where other users can rate and comment on the works recommended by the admin.", "heroMeta": "Written 2026-12-08 <!-- 제출자 이름: 여기에 추가 -->", "featH": "Key Features", "featLead": "Both the backend (REST API) and the screens (static HTML) are built in a single project.", "f1h": "🔐 Sign-up · Login", "f1p": "Passwords are stored encrypted with BCrypt, and the login state is kept with a session.", "f2h": "📝 Record Management (CRUD)", "f2p": "Create, read, update and delete books and movies. The server checks that users can only access their own records.", "f3h": "📌 Status & Planned-date Reminders", "f3p": "Manage the Wishlist → In progress → Done status, and records whose planned date has arrived are shown at the top of the screen. A server scheduler looks them up every day at 9 AM.", "f4h": "🛡 Admin / User Role Separation", "f4p": "Members are split into <code>USER</code> and <code>ADMIN</code>, and access per URL is enforced on the server (Spring Security).", "f5h": "✨ Recommendations · Ratings · Comments", "f5p": "When the admin posts a recommended work, every logged-in user can leave a rating (1–5) and comments and add it to their wishlist. Only the author and the admin can delete a comment.", "f6h": "🗂 Admin Page", "f6p": "View all members and all records, with filters by member and status plus search. Passwords are never included in responses.", "f7h": "🌏 Multi-language · Calendar", "f7p": "Choose Korean, English or Japanese and both the screen text and the calendar change; the chosen language is saved in the browser.", "f8h": "✅ Input Validation", "f8p": "Required title, rating range, length limits and more are validated on the server (Bean Validation), and invalid requests are rejected with a 400 response.", "vidLead": "Shown separately for the admin area and the user area, each recording the real service in use.", "vaH": "🛡️ Admin Area", "vaSub": "Screens logged in with an admin (ADMIN) account", "vaEmpty": "🛡️ Admin area video slot", "vaL1": "View all members and all records (admin page)", "vaL2": "Create · edit · delete recommended works", "vaL3": "Filter / search members' records", "vuH": "👤 User Area", "vuSub": "Screens logged in with a regular user (USER) account", "vuEmpty": "👤 User area video slot", "vuL1": "Sign-up · Login", "vuL2": "My log: planned / in progress / done, ratings, planned-date reminders", "vuL3": "Browse recommendations · rate · comment · add to wishlist", "vEmptyHint": "Choose a file or paste a link.", "vSel": "📁 Choose file", "vGo": "Load", "vNote": "ⓘ A video chosen with the buttons is for <b>preview only</b> and disappears on refresh. To fix it for submission, fill in <code>file</code> (e.g. <code>admin.mp4</code>, <code>user.mp4</code> — keep them in the same folder as this HTML) or <code>url</code> (YouTube link) for <code>admin</code> and <code>user</code> in <code>&lt;script id=\"videoConfig\"&gt;</code> near the bottom of the file.", "demoLead": "A version you can try with just this file, no server needed. You can click through the features above yourself.", "demoNote": "ⓘ This demo is a trial version that runs on <b>browser storage (localStorage)</b>. The real service runs on a Spring Boot server and a DB, and the accounts and data in this demo are stored only inside this browser. Use the <b>Try as admin</b> and <b>Try as regular user</b> buttons on the login screen to jump straight in.", "ermH": "Data Model (ERD)", "eReview": "REVIEW (my records)", "eDesc": "description (reason for recommending)", "eContent": "content (500 chars)", "r1": "MEMBER 1 : N REVIEW — one member has many records.", "r2": "RECOMMENDATION 1 : N RECOMMENDATION_RATING — one work gets ratings from many people, but only one per member.", "r3": "RECOMMENDATION 1 : N RECOMMENDATION_COMMENT — one work can have many comments.", "r4": "MEMBER 1 : N RECOMMENDATION_RATING, RECOMMENDATION_COMMENT — ratings and comments are linked to their author (member).", "apiH": "API List", "thM": "Method", "thU": "URL", "thP": "Permission", "thD": "Description", "pPub": "Public", "pLogin": "Login", "pOwn": "Owner", "a1": "Sign up", "a2": "Log in (issues a session)", "a3": "My info (nickname, role)", "a4": "List / create my records", "a5": "Unfinished records whose planned date has arrived", "a6": "Read / update / delete my record (someone else's record gives 403)", "a7": "Recommendation list (with average rating, my rating, comment count)", "a8": "Add a recommended work to my wishlist", "a9": "Leave / change my rating", "a10": "List / post comments", "a11": "Delete a comment", "a12": "Create a recommended work", "a13": "Update / delete a recommended work (its ratings and comments are deleted too)", "a14": "All members and their record counts", "a15": "Records of all members (with author)", "pcH": "Project Structure", "dpH": "Design Points", "d1h": "Layer Separation", "d1p": "Split into Controller (receives requests) → Service (business logic) → Repository (DB access); requests and responses use dedicated objects (records) instead of exposing entities.", "d2h": "Security", "d2l1": "BCrypt password encryption", "d2l2": "Per-URL permissions (<code>hasRole(\"ADMIN\")</code>)", "d2l3": "Ownership check in the service so only your own records are accessible", "d2l4": "User input is HTML-escaped before being shown on screen", "d3h": "Data Integrity", "d3p": "A unique constraint on the (work, member) pair prevents duplicate ratings, and deleting a recommended work first cleans up its ratings and comments.", "runLead": "How to run the real service (including the server) locally.", "u1": "Requirement: JDK 21", "u2": "Run: in the project folder, <code>./gradlew bootRun</code> (or run <code>BookmovieApplication</code> from IntelliJ)", "u3": "Open: <code>http://localhost:8081</code>", "u4": "DB: uses an H2 file DB (<code>./data/bookmovie</code>); no separate installation needed.", "u5": "Admin account: <code>admin@example.com</code> is created automatically when the server starts. The password can be changed with the <code>ADMIN_PASSWORD</code> environment variable. (The dev default is for learning only.)", "archH": "Service Architecture", "azClient": "🌐 Client (browser)", "anPages": "Static HTML / JS", "anPagesD": "index · login · recommend · admin.html<br>i18n, fetch API", "anSession": "🍪 Session cookie", "anSessionD": "Keeps you logged in<br>401 sends you to login", "alink1": "REST API (JSON) · cookie", "azServer": "⚙️ Server (Spring Boot 4 · Java 21 · port 8081)", "anSec": "🛡 Spring Security", "anSecD": "Login (BCrypt)<br>Per-URL role USER / ADMIN", "anCtrl": "Controller", "anCtrlD": "Receives requests · validation (@Valid)<br>JSON ↔ request/response records", "anSvc": "Service", "anSvcD": "Business rules · own records only<br>Transactions · average rating", "anRepo": "Repository", "anRepoD": "Spring Data JPA<br>Read · save · delete", "anSched": "⏰ Scheduler", "anSchedD": "Every day at 9 AM<br>Finds records at their planned date", "anInit": "🔑 AdminInitializer", "anInitD": "Creates / promotes the admin<br>account at startup", "alink2": "JPA / Hibernate", "azData": "💾 Data", "anDb": "H2 file DB", "anDbD": "./data/bookmovie<br>MEMBER · REVIEW · RECOMMENDATION<br>RECOMMENDATION_RATING · RECOMMENDATION_COMMENT", "archMods": "Packages by feature", "mMember": "Members · login · roles", "mReview": "My records · status · reminders · posters", "mRec": "Recommendations · ratings · comments · wishlist", "mAdmin": "All members · all records"}, "ja": {"brand": "📚🎬 読書・映画記録サービス", "nIntro": "紹介", "nFeat": "機能", "nVideo": "デモ動画", "nDemo": "体験デモ", "nStruct": "構造", "nRun": "実行方法", "heroH": "読書・映画記録サービス", "heroP": "本や映画を記録し、星評価とメモを残せる個人プロジェクトです。管理者が選んだおすすめ作品には、他のユーザーが星評価とコメントを付けられます。", "heroMeta": "作成日 2026-12-08 <!-- 제출자 이름: 여기에 추가 -->", "featH": "主な機能", "featLead": "バックエンド(REST API)と画面(静的HTML)を1つのプロジェクトで実装しました。", "f1h": "🔐 会員登録・ログイン", "f1p": "パスワードはBCryptで暗号化して保存し、セッションでログイン状態を維持します。", "f2h": "📝 記録管理 (CRUD)", "f2p": "本と映画を登録・閲覧・修正・削除します。自分の記録だけにアクセスできるようサーバーで検査します。", "f3h": "📌 状態管理と予定日の通知", "f3p": "お気に入り → 進行中 → 完了の状態を管理し、予定日になった記録を画面上部に知らせます。サーバーのスケジューラーが毎朝9時に対象を調べます。", "f4h": "🛡 管理者 / ユーザー権限の分離", "f4p": "会員を<code>USER</code>と<code>ADMIN</code>に分け、URLごとのアクセス権限をサーバー(Spring Security)で強制します。", "f5h": "✨ おすすめ作品・星評価・コメント", "f5p": "管理者がおすすめ作品を登録すると、ログインした全ユーザーが星評価(1〜5)とコメントを残し、自分のお気に入りに追加できます。コメントは作成者本人と管理者だけが削除できます。", "f6h": "🗂 管理者ページ", "f6p": "全会員と全記録を閲覧でき、会員別・状態別のフィルターと検索を提供します。パスワードはレスポンスに含めません。", "f7h": "🌏 多言語・カレンダー", "f7p": "韓国語・English・日本語を選ぶと、画面の文言とカレンダーが一緒に切り替わり、選んだ言語はブラウザに保存されます。", "f8h": "✅ 入力検証", "f8p": "タイトル必須、星評価の範囲、文字数制限などをサーバー(Bean Validation)で検証し、不正なリクエストは400レスポンスで拒否します。", "vidLead": "管理者エリアとユーザーエリアに分けて、それぞれ実際にサービスを使う様子を収めています。", "vaH": "🛡️ 管理者エリア", "vaSub": "管理者(ADMIN)アカウントでログインした画面", "vaEmpty": "🛡️ 管理者エリアの動画枠", "vaL1": "全会員・全記録の閲覧(管理ページ)", "vaL2": "おすすめ作品の登録・修正・削除", "vaL3": "会員記録のフィルター/検索", "vuH": "👤 ユーザーエリア", "vuSub": "一般ユーザー(USER)アカウントでログインした画面", "vuEmpty": "👤 ユーザーエリアの動画枠", "vuL1": "会員登録・ログイン", "vuL2": "マイ記録帳: 予定/進行中/完了、星評価、予定日通知", "vuL3": "おすすめ一覧・評価・コメント・お気に入りに追加", "vEmptyHint": "ファイルを選ぶか、リンクを貼り付けてください。", "vSel": "📁 ファイル選択", "vGo": "読み込む", "vNote": "ⓘ ボタンで選んだ動画は<b>プレビュー用</b>で、更新すると消えます。提出用に固定するには、ファイル下部の<code>&lt;script id=\"videoConfig\"&gt;</code>にある<code>admin</code>と<code>user</code>に、それぞれ<code>file</code>(例: <code>admin.mp4</code>、<code>user.mp4</code> — このHTMLと同じフォルダに置く)または<code>url</code>(YouTubeリンク)を記入してください。", "demoLead": "サーバーなしでこのファイルだけで体験できるバージョンです。上の機能を実際に操作できます。", "demoNote": "ⓘ このデモは<b>ブラウザの保存領域(localStorage)</b>で動く体験版です。実際のサービスはSpring BootサーバーとDBで動作し、このデモのアカウントとデータはこのブラウザの中だけに保存されます。ログイン画面の<b>管理者で体験</b>、<b>一般ユーザーで体験</b>ボタンですぐに試せます。", "ermH": "データモデル (ERD)", "eReview": "REVIEW (マイ記録)", "eDesc": "description (おすすめ理由)", "eContent": "content (500文字)", "r1": "MEMBER 1 : N REVIEW — 1人の会員が複数の記録を持ちます。", "r2": "RECOMMENDATION 1 : N RECOMMENDATION_RATING — 1つの作品に複数人の星評価が付き、会員ごとに1つだけ残せます。", "r3": "RECOMMENDATION 1 : N RECOMMENDATION_COMMENT — 1つの作品に複数のコメントが付きます。", "r4": "MEMBER 1 : N RECOMMENDATION_RATING, RECOMMENDATION_COMMENT — 星評価とコメントは作成者(会員)と結び付きます。", "apiH": "API一覧", "thM": "メソッド", "thU": "URL", "thP": "権限", "thD": "説明", "pPub": "公開", "pLogin": "ログイン", "pOwn": "本人", "a1": "会員登録", "a2": "ログイン (セッション発行)", "a3": "自分の情報 (ニックネーム、権限)", "a4": "自分の記録の一覧 / 登録", "a5": "予定日になった未完了の記録", "a6": "自分の記録の閲覧 / 修正 / 削除 (他人の記録は403)", "a7": "おすすめ一覧 (平均星評価、自分の評価、コメント数を含む)", "a8": "おすすめ作品を自分のお気に入りに追加", "a9": "自分の星評価を付ける / 変更する", "a10": "コメントの一覧 / 投稿", "a11": "コメント削除", "a12": "おすすめ作品の登録", "a13": "おすすめ作品の修正 / 削除 (星評価・コメントも一緒に削除)", "a14": "全会員と会員ごとの記録数", "a15": "全会員の記録 (作成者を含む)", "pcH": "プロジェクト構成", "dpH": "設計のポイント", "d1h": "レイヤーの分離", "d1p": "Controller(リクエスト受付) → Service(業務処理) → Repository(DBアクセス)に分け、リクエスト/レスポンスはEntityをそのまま公開せず、専用オブジェクト(record)でやり取りします。", "d2h": "セキュリティ", "d2l1": "パスワードのBCrypt暗号化", "d2l2": "URLごとの権限(<code>hasRole(\"ADMIN\")</code>)", "d2l3": "自分の記録だけにアクセスできるよう、サービスで所有者を検査", "d2l4": "画面ではユーザー入力をHTMLエスケープして出力", "d3h": "データ整合性", "d3p": "星評価は(作品, 会員)の組にunique制約を付けて二重投票を防ぎ、おすすめ作品の削除時は付随する星評価とコメントを先に整理します。", "runLead": "実際のサービス(サーバー含む)をローカルで実行する方法です。", "u1": "必要なもの: JDK 21", "u2": "実行: プロジェクトフォルダで<code>./gradlew bootRun</code> (またはIntelliJで<code>BookmovieApplication</code>を実行)", "u3": "アクセス: <code>http://localhost:8081</code>", "u4": "DB: H2ファイルDB(<code>./data/bookmovie</code>)を使用し、別途インストールは不要です。", "u5": "管理者アカウント: サーバー起動時に<code>admin@example.com</code>が自動作成されます。パスワードは環境変数<code>ADMIN_PASSWORD</code>で変更できます。(開発用の初期値は学習用です)", "archH": "サービス構造図", "azClient": "🌐 画面 (ブラウザ)", "anPages": "静的 HTML / JS", "anPagesD": "index・login・recommend・admin.html<br>多言語(i18n)、fetch API", "anSession": "🍪 セッションCookie", "anSessionD": "ログイン状態を維持<br>401ならログイン画面へ", "alink1": "REST API (JSON) · Cookie", "azServer": "⚙️ サーバー (Spring Boot 4 · Java 21 · ポート8081)", "anSec": "🛡 Spring Security", "anSecD": "ログイン(BCrypt)<br>URLごとの権限 USER / ADMIN", "anCtrl": "Controller", "anCtrlD": "リクエスト受付・入力検証(@Valid)<br>JSON ↔ リクエスト/レスポンス record", "anSvc": "Service", "anSvcD": "業務ルール・自分の記録のみ<br>トランザクション・平均星評価", "anRepo": "Repository", "anRepoD": "Spring Data JPA<br>取得・保存・削除", "anSched": "⏰ スケジューラー", "anSchedD": "毎朝9時<br>予定日になった記録を確認", "anInit": "🔑 AdminInitializer", "anInitD": "起動時に管理者アカウントを<br>自動作成 / 昇格", "alink2": "JPA / Hibernate", "azData": "💾 データ", "anDb": "H2 ファイルDB", "anDbD": "./data/bookmovie<br>MEMBER・REVIEW・RECOMMENDATION<br>RECOMMENDATION_RATING・RECOMMENDATION_COMMENT", "archMods": "機能別パッケージ", "mMember": "会員・ログイン・権限", "mReview": "マイ記録・状態・予定日通知・ポスター", "mRec": "おすすめ・星評価・コメント・お気に入り", "mAdmin": "全会員・全記録の閲覧"}};
+  var PH = {"ko": {"vPh": "유튜브 / Vimeo / .mp4 링크"}, "en": {"vPh": "YouTube / Vimeo / .mp4 link"}, "ja": {"vPh": "YouTube / Vimeo / .mp4 リンク"}};
+  var TITLE = {"ko": "독서·영화 기록 서비스 - 프로젝트 제출", "en": "Book & Movie Log Service - Project Submission", "ja": "読書・映画記録サービス - プロジェクト提出"};
+  var LANG_KEY = 'bookmovie.demo.lang';
+  var sel = document.getElementById('pgLang');
+  function apply(lang) {
+    var d = PAGE[lang] || PAGE.ko, els = document.querySelectorAll('[data-i18n]');
+    for (var i = 0; i < els.length; i++) { var k = els[i].getAttribute('data-i18n'); if (d[k] != null) els[i].innerHTML = d[k]; }
+    var ph = document.querySelectorAll('[data-i18n-ph]');
+    for (var j = 0; j < ph.length; j++) ph[j].placeholder = (PH[lang] || PH.ko)[ph[j].getAttribute('data-i18n-ph')];
+    document.documentElement.lang = lang; document.title = TITLE[lang] || TITLE.ko;
+    if (sel) sel.value = lang;
+  }
+  var lang = 'ko';
+  try {
+    var s = localStorage.getItem(LANG_KEY);
+    if (s && PAGE[s]) lang = s;
+    else { var n = (navigator.language || 'ko').toLowerCase(); if (n.indexOf('ja') === 0) lang = 'ja'; else if (n.indexOf('en') === 0) lang = 'en'; }
+  } catch (e) {}
+  apply(lang);
+  if (sel) sel.addEventListener('change', function () {
+    lang = sel.value; apply(lang);
+    try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
+    window.dispatchEvent(new CustomEvent('bm-lang', { detail: lang }));
+  });
+  window.addEventListener('bm-lang', function (e) { if (e.detail !== lang && PAGE[e.detail]) { lang = e.detail; apply(lang); } });
+})();
+</script>
+</body>
+</html>
